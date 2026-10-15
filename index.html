@@ -641,7 +641,7 @@ const ico = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#
 const UI = {
   _op: null,
   _undo: new Map(),
-  close() { document.querySelectorAll('.lo-ov').forEach(o => o.remove()); const p = UI._op; UI._op = null; if (p && p.isConnected) p.focus(); },
+  close() { document.querySelectorAll('.lo-ov').forEach(o => o.remove()); const p = UI._op; UI._op = null; if (p && p.isConnected) p.focus({ preventScroll: true }); },
   focusables: o => [...o.querySelectorAll('button,input,select,textarea,[href]')].filter(x => !x.disabled && !x.hidden),
   modal(title, body, onOk, okLabel = 'Salvar') {
     const prev = UI._op || document.activeElement; document.querySelectorAll('.lo-ov').forEach(o => o.remove()); UI._op = prev;
@@ -873,9 +873,9 @@ const ACTIONS = {
   },
   toggle(d) { const [, l, A] = LIST(d); STORE.set(() => { const x = A.find(i => i.id === d.id); if (x) { x[l.done] = !x[l.done]; x.updatedAt = UTIL.nowISO(); } }); ROUTER.render(); },
   del(d) {
-    const [, , A] = LIST(d), idx = A.findIndex(i => i.id === d.id), item = A[idx];
-    if (idx < 0) return; STORE.set(() => A.splice(idx, 1)); ROUTER.render();
-    UI.toast('Item removido', () => { STORE.set(() => A.splice(Math.min(idx, A.length), 0, item)); ROUTER.render(); });
+    const [, l, A] = LIST(d), idx = A.findIndex(i => i.id === d.id), item = A[idx];
+    if (idx < 0) return; STORE.set(() => A.splice(idx, 1)); const xs = GAME.revoke(GAME.TYPE[l.path], item.id); ROUTER.render();
+    UI.toast('Item removido' + GAME.note(xs), () => { STORE.set(() => A.splice(Math.min(idx, A.length), 0, item)); GAME.restore(xs); ROUTER.render(); });
   },
   theme() { const s = STORE.get(), o = ['auto', 'light', 'dark']; STORE.set(x => x.profile.theme = o[(o.indexOf(s.profile.theme) + 1) % 3]); applyTheme(); UI.toast('Tema: ' + THEME_NAME[STORE.get().profile.theme]); },
   notif() { const st = STORE.get(), a = MODULES.flatMap(m => m.alerts(st, UTIL.today())); UI.modal('Notificações', a.length ? `<ul class="lo-alerts">${a.map(x => `<li>${UI.badge(x.level === 'danger' ? 'Atrasado' : 'Atenção', x.level === 'danger' ? 'bad' : 'warn')} ${E(x.text)}</li>`).join('')}</ul>` : '<p>Tudo em dia.</p>'); },
@@ -1003,7 +1003,7 @@ function cform(k,id){
     c.f.forEach(([n])=>{const i=o.querySelector('[name='+n+']');if(i&&p[n]!=null)i.value=p[n]});o.querySelectorAll('.dchk').forEach(q=>{q.checked=String(p[q.dataset.for]||'').split(',').includes(q.value)});o.validate()}
 }
 ACTIONS.cadd=d=>d.k==='meal'?mealModal():cform(d.k);ACTIONS.cedit=d=>d.k==='meal'?mealModal(d.id):cform(d.k,d.id);
-ACTIONS.cdel=d=>{const [c,A]=cget(d.k),i=A.findIndex(x=>x.id===d.id);if(i<0)return;const it=A[i];STORE.set(()=>A.splice(i,1));ROUTER.render();UI.toast('Item removido',()=>{STORE.set(()=>A.splice(Math.min(i,A.length),0,it));ROUTER.render()})};
+ACTIONS.cdel=d=>{const [c,A]=cget(d.k),i=A.findIndex(x=>x.id===d.id);if(i<0)return;const it=A[i];STORE.set(()=>A.splice(i,1));const xs=GAME.revoke(GAME.TYPE[c.p],it.id);ROUTER.render();UI.toast('Item removido'+GAME.note(xs),()=>{STORE.set(()=>A.splice(Math.min(i,A.length),0,it));GAME.restore(xs);ROUTER.render()})};
 const RW=(k,x,main,meta,lead='',btn='',cls='')=>`<div class="row"><div class="row-main">${lead}<div><div class="row-title ${cls}">${main}</div><div class="row-meta">${meta}</div></div></div><div class="row-btns">${btn}<button type="button" class="ghost sm" data-action="cedit" data-k="${k}" data-id="${E(x.id)}">Editar</button><button type="button" class="ghost sm" data-action="cdel" data-k="${k}" data-id="${E(x.id)}">Excluir</button></div></div>`;
 const addBtn=(k,l)=>`<button type="button" class="primary" data-action="cadd" data-k="${k}">${ico('plus')} ${l}</button>`;
 const box=(t,inner,k,l)=>`<div class="card"><div class="card-head"><h3>${t}</h3>${k?addBtn(k,l||'Novo').replace('primary','primary sm'):''}</div>${inner}</div>`;
@@ -2035,11 +2035,32 @@ const GAME = {
     { id: 'foco-total', name: 'Foco total', desc: 'concluir uma sessão de foco', test: s => GAME.count(s, 'focus:') >= 1 },
     { id: 'meta-batida', name: 'Meta batida', desc: 'concluir uma meta', test: s => GAME.count(s, 'goal:') >= 1 }
   ],
+  /* XP padrão por tipo (usado só para XP antigo, concedido antes de o app guardar os pontos de cada chave) */
+  PTS: { habit: 5, task: 10, bill: 5, goal: 50, workout: 15, focus: 10, run: 15 },
+  /* caminho da lista (ou chave do cadastro) -> tipo de XP */
+  TYPE: { 'routine.tasks': 'task', 'routine.habits': 'habit', 'finance.bills': 'bill', 'goals.goals': 'goal', 'workout.sessions': 'workout', 'focus.sessions': 'focus' },
+  /* Ao excluir um item, devolve o XP que ele deu. Retorna um resumo para o "Desfazer" restaurar. */
+  revoke(type, id, fallbackPts) {
+    if (!type || !id) return null;
+    const base = type + ':' + id, g0 = STORE.get().gamification, A = g0.awarded || {}, P = g0.pts || {};
+    const keys = Object.keys(A).filter(k => k === base || k.startsWith(base + ':'));
+    if (!keys.length) return null;
+    const snap = { items: {}, total: 0 };
+    keys.forEach(k => { const pts = Number(P[k]) || fallbackPts || GAME.PTS[type] || 0; snap.items[k] = { date: A[k], pts }; snap.total += pts; });
+    STORE.set(s => { const g = s.gamification; g.pts = g.pts || {}; keys.forEach(k => { delete g.awarded[k]; delete g.pts[k]; }); g.xp = Math.max(0, (Number(g.xp) || 0) - snap.total); });
+    return snap;
+  },
+  restore(snap) { // desfaz o revoke (botão "Desfazer" da exclusão)
+    if (!snap || !snap.items) return;
+    STORE.set(s => { const g = s.gamification; g.awarded = g.awarded || {}; g.pts = g.pts || {};
+      Object.keys(snap.items).forEach(k => { if (g.awarded[k]) return; g.awarded[k] = snap.items[k].date; g.pts[k] = snap.items[k].pts; g.xp = (Number(g.xp) || 0) + snap.items[k].pts; }); });
+  },
+  note: snap => snap && snap.total ? ' · −' + snap.total + ' XP' : '',
   /* Concede XP uma única vez por "key" (anti-farm: desmarcar e marcar de novo não dá XP outra vez). Devolve true se concedeu. */
   award(key, pts, label) {
     const s0 = STORE.get(); if (!s0 || (s0.gamification.awarded || {})[key]) return false;
     const before = GAME.level(s0.gamification.xp);
-    STORE.set(s => { const g = s.gamification; g.awarded = g.awarded || {}; g.awarded[key] = UTIL.today(); g.xp = (Number(g.xp) || 0) + pts; });
+    STORE.set(s => { const g = s.gamification; g.awarded = g.awarded || {}; g.pts = g.pts || {}; g.awarded[key] = UTIL.today(); g.pts[key] = pts; g.xp = (Number(g.xp) || 0) + pts; });
     UI.toast('+' + pts + ' XP' + (label ? ' · ' + label : ''));
     const after = GAME.level(STORE.get().gamification.xp);
     if (after > before) UI.toast('Subiu para o nível ' + after + '!');
@@ -2477,7 +2498,7 @@ const LO3=(()=>{
         b.setAttribute('aria-pressed',on);b.textContent=on?'Ruas: ligado':'Ruas: desligado';if(run&&run.pts)drawLive(run.pts)}
       else if(k==='autotg'){const on=!autoOn();try{localStorage.setItem(AK,on?'1':'0')}catch{}
         b.setAttribute('aria-pressed',on);b.textContent=on?'Pausa auto: ligada':'Pausa auto: desligada';if(run){run.anc=null;if(!on&&run.state==='pause'&&run.auto){autoResume();gpsChip();persist()}}}
-      else if(k==='del'){if(confirm('Excluir esta corrida?')){STORE.set(s=>{s.runs=(s.runs||[]).filter(x=>x.id!==b.dataset.id)});idle()}}});
+      else if(k==='del'){if(confirm('Excluir esta corrida?')){const rr=(STORE.get().runs||[]).find(x=>x.id===b.dataset.id);STORE.set(s=>{s.runs=(s.runs||[]).filter(x=>x.id!==b.dataset.id)});const xs=GAME.revoke('run',b.dataset.id,rr?15+Math.min(15,Math.floor((rr.dist||0)/1000)):0);if(xs)UI.toast('Corrida excluída'+GAME.note(xs));idle()}}});
     document.body.appendChild(ov);document.addEventListener('keydown',onKey);window.addEventListener('resize',fit);idle()}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(run&&run.state==='run')wake()});
   window.addEventListener('pagehide',flush);
@@ -2534,7 +2555,7 @@ document.addEventListener('change',e=>{
   function sync(){const r=ROUTER.parse(),k=r.name==='m'?r.id:'';let a='dashboard';
     if(r.name==='plano'||r.name==='dia'||PL.includes(k))a='plano';else if(r.name==='tracker'||TR.includes(k))a='tracker';else if(r.name==='bemestar'||BE.includes(k))a='bem';else if(r.name==='avatar'||r.name==='modulos'||r.name==='dados'||r.name==='busca'||k==='casa')a='avatar';
     document.querySelectorAll('#bnav button').forEach(b=>{const on=b.dataset.k===a;b.classList.toggle('active',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
-  const _r=ROUTER.render;ROUTER.render=()=>{_r();sync();try{applyProfile()}catch(e){}try{const a=document.querySelector('.tabs [aria-selected="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}};
+  const _r=ROUTER.render;ROUTER.render=()=>{_r();sync();try{applyProfile()}catch(e){}try{const t=document.querySelector('#view .tabs'),a=t&&t.querySelector('[aria-selected="true"]');if(a){const tr=t.getBoundingClientRect(),ar=a.getBoundingClientRect();if(ar.left<tr.left)t.scrollLeft+=ar.left-tr.left-8;else if(ar.right>tr.right)t.scrollLeft+=ar.right-tr.right+8}}catch(e){}};
 })();
 
 /* ===== Camada de animações: roda depois de todas as outras camadas, antes do boot ===== */
