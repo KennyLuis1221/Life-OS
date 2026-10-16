@@ -78,6 +78,8 @@ button.is-loading{position:relative;color:transparent!important;pointer-events:n
 @media(max-width:640px){.sidebar{height:calc(67px + env(safe-area-inset-bottom,0px));padding-bottom:calc(7px + env(safe-area-inset-bottom,0px))}.main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}.fab{bottom:calc(82px + env(safe-area-inset-bottom,0px))}.lo-toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:641px){.module-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
 .lo-more{margin-top:12px}.lo-more>summary{cursor:pointer;color:var(--accent-text,var(--accent));font-weight:600;padding:8px 2px;min-height:44px;display:flex;align-items:center}.lo-more[open]>summary{margin-bottom:8px}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}.wday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);cursor:pointer;position:relative;font:inherit}.wday small{color:var(--muted);font-size:11px}.wday.on{background:var(--accent);border-color:var(--accent);color:#fff}.wday.on small{color:#ffffffcc}.wday .wtoday{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--good)}
+.pets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pchip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}.pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
 </style>
 <!-- Fonte: Inter (Google Fonts) com fallback para a pilha do sistema offline -->
 <style>
@@ -392,14 +394,14 @@ const STORE = (() => {
     finance: { accounts: [], transactions: [], categories: [], budgets: [], bills: [], investments: [], debts: [], wishlist: [] },
     health: { profile: { heightM: null, sex: null }, weightLog: [], waterLog: {}, sleepLog: [], meds: [], medLog: {}, supplements: [], measures: [], photos: [], medicalLog: [] },
     goals: { goals: [], projects: [], values: [], challenges: [], gratitude: {}, futureLetters: [] },
-    workout: { templates: [], sessions: [], records: {} },
+    workout: { templates: [], sessions: [], records: {}, days: {} },
     diet: { meals: [], foods: [], recipes: [], shopping: [], fasting: { h: 16, start: null, history: [] }, goals: { kcal: null, protein: null } },
     reading: [], study: { subjects: [], exams: [], sessions: [] },
     career: { applications: [], skills: [], courses: [] },
     home: { tasks: [], items: [], warranties: [] },
     beauty: { routines: [], products: [] },
     travel: { trips: [] },
-    people: [], pet: { info: {}, vaccines: [], weights: [], appointments: [], meds: [], expenses: [] },
+    people: [], pet: { info: {}, pets: [], cur: '', logs: [], vaccines: [], weights: [], appointments: [], meds: [], expenses: [] },
     focus: { sessions: [] }, detox: { challenges: [], log: {} },
     gamification: { xp: 0, badges: [], awarded: {} },
     legacy: {}
@@ -758,8 +760,8 @@ const SUMMARY = {
     { label: 'Despesas do mês', value: UTIL.brl(-m.filter(t => signed(t) < 0).reduce((s, t) => s + signed(t), 0)) }, { label: 'Contas a pagar', value: String(cnt(st.finance.bills, b => !b.paid)) }]; },
   rotina: st => { const T = st.routine.tasks, h = T.filter(t => (t.date || UTIL.today()) === UTIL.today()); return [
     { label: 'Hoje', value: `${cnt(h, t => t.done)} / ${h.length}` }, { label: 'Atrasadas', value: String(cnt(T, t => !t.done && t.date && t.date < UTIL.today())) },
-    { label: 'Hábitos', value: String(st.routine.habits.length) }, { label: 'Concluídas', value: String(cnt(T, t => t.done)) }]; },
-  goals: st => { const G = st.goals.goals, p = G.map(g => (Number(g.target) ? Math.min(100, Math.round(100 * (Number(g.current) || 0) / Number(g.target))) : 0)); return [
+    { label: 'Hábitos', value: String(ACT(st.routine.habits).length) }, { label: 'Concluídas', value: String(cnt(T, t => t.done)) }]; },
+  goals: st => { const G = ACT(st.goals.goals), p = G.map(g => (Number(g.target) ? Math.min(100, Math.round(100 * (Number(g.current) || 0) / Number(g.target))) : 0)); return [
     { label: 'Metas', value: String(G.length) }, { label: 'Concluídas', value: String(cnt(p, x => x >= 100)) },
     { label: 'Progresso médio', value: (p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length) : 0) + '%' }, { label: 'Com prazo', value: String(cnt(G, g => g.deadline)) }]; }
 };
@@ -790,7 +792,7 @@ const gate = h => `<div class="page-head"><div><div class="eyebrow">${h[0]}</div
 const PAGES = {
   dashboard(r, st) {
     const hr = new Date().getHours(), g = hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite', nome = st.profile.name;
-    const fin = SUMMARY.finance(st), rot = SUMMARY.rotina(st), G = st.goals.goals.find(g => g.main) || st.goals.goals[0], pct = G ? gp(G) : null;
+    const fin = SUMMARY.finance(st), rot = SUMMARY.rotina(st), G = ACT(st.goals.goals).find(g => g.main) || ACT(st.goals.goals)[0], pct = G ? gp(G) : null;
     const dt = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     return gate([E(dt), `${g}${nome ? ', ' + E(nome) : ''}! `, 'Uma visão rápida do que importa hoje.']) + UI.stats([
       { label: 'Saldo disponível', value: fin[0].value, hint: 'Despesas do mês: ' + fin[1].value }, { label: 'Tarefas de hoje', value: rot[0].value, hint: rot[1].value + ' atrasadas' },
@@ -800,7 +802,7 @@ const PAGES = {
   _hoje(st) {
     const hoje = UTIL.today(), pend = MODULES.flatMap(m => m.daily(st, hoje)).filter(x => !x.done).sort((a, b) => (a.time || '99').localeCompare(b.time || '99')),
       al = MODULES.flatMap(m => m.alerts(st, hoje));
-    const hp = st.routine.habits.filter(h => !(st.routine.habitLog[hoje] || []).includes(h.id)), nf = st.focus.sessions.some(x => x.date === hoje);
+    const hp = ACT(st.routine.habits).filter(h => !(st.routine.habitLog[hoje] || []).includes(h.id)), nf = st.focus.sessions.some(x => x.date === hoje);
     const sug = [];
     if (hp.length) sug.push(`<button type="button" class="row ghost" data-action="go" data-to="#/m/rotina/3"><div class="row-main"><div class="row-title">${ico('check')} Hábito pendente: ${E(hp[0].name || hp[0].title || 'hábito')}${hp.length > 1 ? ' (+' + (hp.length - 1) + ')' : ''}</div></div></button>`);
     if (!nf) sug.push(`<button type="button" class="row ghost" data-action="go" data-to="#/m/foco"><div class="row-main"><div class="row-title">${ico('timer')} Sugestão: uma sessão de foco hoje (25 min)</div></div></button>`);
@@ -815,7 +817,7 @@ const PAGES = {
     return `<div class="card onb"><div class="card-head"><h3>Comece pelo essencial</h3><button type="button" class="ghost sm" data-action="onbdone">Entendi</button></div><p class="row-meta">São 3 passos. Os outros módulos ficam em Explorar quando você precisar.</p><ol>${go('#/m/rotina', 'Adicionar uma tarefa')}${go('#/m/finance', 'Registrar um lançamento')}${go('#/m/goals', 'Definir uma meta')}</ol></div>`;
   },
   _progresso(st, G, pct, fin) {
-    const T = UTIL.today(), hs = st.routine.habits, hd = (st.routine.habitLog[T] || []).length, hp = hs.length ? Math.round(100 * hd / hs.length) : 0;
+    const T = UTIL.today(), hs = ACT(st.routine.habits), hd = hs.filter(h => (st.routine.habitLog[T] || []).includes(h.id)).length, hp = hs.length ? Math.round(100 * hd / hs.length) : 0;
     const bar = (t, v, p) => `<div class="metric-line"><span>${E(t)}</span><b>${E(v)}</b></div>${p == null ? '' : UI.progress(p, t)}`;
     return `<div class="card"><div class="card-head"><h3>Progresso</h3></div>` +
       (G ? bar('Meta principal: ' + rowTitle(G, MOD('goals').lists[0]), pct + '%', pct) : `<p class="row-meta">Nenhuma meta ainda.</p><button type="button" class="primary sm" data-action="go" data-to="#/m/goals">Criar meta</button>`) +
@@ -874,8 +876,8 @@ const ACTIONS = {
   toggle(d) { const [, l, A] = LIST(d); STORE.set(() => { const x = A.find(i => i.id === d.id); if (x) { x[l.done] = !x[l.done]; x.updatedAt = UTIL.nowISO(); } }); ROUTER.render(); },
   del(d) {
     const [, l, A] = LIST(d), idx = A.findIndex(i => i.id === d.id), item = A[idx];
-    if (idx < 0) return; STORE.set(() => A.splice(idx, 1)); const xs = GAME.revoke(GAME.TYPE[l.path], item.id); ROUTER.render();
-    UI.toast('Item removido' + GAME.note(xs), () => { STORE.set(() => A.splice(Math.min(idx, A.length), 0, item)); GAME.restore(xs); ROUTER.render(); });
+    if (idx < 0) return; STORE.set(() => A.splice(idx, 1)); const xs = GAME.revoke(GAME.TYPE[l.path], item.id), hl = l.path === 'routine.habits' ? HLG.strip(item.id) : null; ROUTER.render();
+    UI.toast('Item removido' + GAME.note(xs), () => { STORE.set(() => A.splice(Math.min(idx, A.length), 0, item)); GAME.restore(xs); HLG.back(hl); ROUTER.render(); });
   },
   theme() { const s = STORE.get(), o = ['auto', 'light', 'dark']; STORE.set(x => x.profile.theme = o[(o.indexOf(s.profile.theme) + 1) % 3]); applyTheme(); UI.toast('Tema: ' + THEME_NAME[STORE.get().profile.theme]); },
   notif() { const st = STORE.get(), a = MODULES.flatMap(m => m.alerts(st, UTIL.today())); UI.modal('Notificações', a.length ? `<ul class="lo-alerts">${a.map(x => `<li>${UI.badge(x.level === 'danger' ? 'Atrasado' : 'Atenção', x.level === 'danger' ? 'bad' : 'warn')} ${E(x.text)}</li>`).join('')}</ul>` : '<p>Tudo em dia.</p>'); },
@@ -1002,9 +1004,16 @@ function cform(k,id){
   if(old){const p={...old,subsText:(old.subs||[]).map(x=>x.t).join('; '),title:old.title??old.name,value:old.cents!=null?Math.abs(old.cents)/100:old.value,times:old.times??old.time};if(k==='tx'&&!old.kind)p.kind=old.cents<0?'out':'in';
     c.f.forEach(([n])=>{const i=o.querySelector('[name='+n+']');if(i&&p[n]!=null)i.value=p[n]});o.querySelectorAll('.dchk').forEach(q=>{q.checked=String(p[q.dataset.for]||'').split(',').includes(q.value)});o.validate()}
 }
-ACTIONS.cadd=d=>d.k==='meal'?mealModal():cform(d.k);ACTIONS.cedit=d=>d.k==='meal'?mealModal(d.id):cform(d.k,d.id);
-ACTIONS.cdel=d=>{const [c,A]=cget(d.k),i=A.findIndex(x=>x.id===d.id);if(i<0)return;const it=A[i];STORE.set(()=>A.splice(i,1));const xs=GAME.revoke(GAME.TYPE[c.p],it.id);ROUTER.render();UI.toast('Item removido'+GAME.note(xs),()=>{STORE.set(()=>A.splice(Math.min(i,A.length),0,it));GAME.restore(xs);ROUTER.render()})};
-const RW=(k,x,main,meta,lead='',btn='',cls='')=>`<div class="row"><div class="row-main">${lead}<div><div class="row-title ${cls}">${main}</div><div class="row-meta">${meta}</div></div></div><div class="row-btns">${btn}<button type="button" class="ghost sm" data-action="cedit" data-k="${k}" data-id="${E(x.id)}">Editar</button><button type="button" class="ghost sm" data-action="cdel" data-k="${k}" data-id="${E(x.id)}">Excluir</button></div></div>`;
+ACTIONS.cadd=d=>d.k==='meal'?mealModal():d.k==='wex'?ACTIONS.wadd():d.k==='wgen'?ACTIONS.wgen():d.k==='plog'?ACTIONS.plogAdd():cform(d.k);ACTIONS.cedit=d=>d.k==='meal'?mealModal(d.id):cform(d.k,d.id);
+ACTIONS.cdel=d=>{const [c,A]=cget(d.k),i=A.findIndex(x=>x.id===d.id);if(i<0)return;const it=A[i];STORE.set(()=>A.splice(i,1));const xs=GAME.revoke(GAME.TYPE[c.p],it.id),hl=c.p==='routine.habits'?HLG.strip(it.id):null;ROUTER.render();UI.toast('Item removido'+GAME.note(xs),()=>{STORE.set(()=>A.splice(Math.min(i,A.length),0,it));GAME.restore(xs);HLG.back(hl);ROUTER.render()})};
+ACTIONS.carch=d=>{const X=()=>cget(d.k)[1].find(i=>i.id===d.id),x0=X();if(!x0)return;const was=!!x0.archived,set=on=>STORE.set(()=>{const x=X();if(!x)return;if(on){x.archived=true;x.archivedAt=UTIL.today();if(x.main)x.main=false}else{delete x.archived;delete x.archivedAt}x.updatedAt=UTIL.nowISO()});set(!was);ROUTER.render();UI.toast(was?'Restaurado':'Arquivado · o XP e o histórico foram mantidos',()=>{set(was);ROUTER.render()})};
+/* seção "Arquivados" (hábitos e metas): nada é perdido, o XP já ganho fica, e dá para restaurar */
+const ARCH=(st,k)=>{const A=k==='habit'?st.routine.habits:st.goals.goals,L=A.filter(x=>x&&x.archived);if(!L.length)return '';const rows=L.map(x=>{const q=x.archivedAt?' em '+dbr(x.archivedAt):'';if(k==='habit'){const n=Object.values(st.routine.habitLog).filter(a=>(a||[]).includes(x.id)).length;return RW('habit',x,E(x.title||x.name),'Arquivado'+q+' · '+n+' marcação(ões) mantida(s)')}return RW('goal',x,E(x.title),'Arquivada'+q+' · '+gp(x)+'% concluída')});return `<details class="card lo-more"><summary>Arquivados (${L.length})</summary><div class="list">${rows.join('')}</div></details>`};
+const ACT=A=>(A||[]).filter(x=>x&&!x.archived);
+/* ao excluir um hábito, tira o id dele do histórico diário (e devolve no "Desfazer") */
+const HLG={strip(id){const L=STORE.get().routine.habitLog,days=Object.keys(L).filter(d=>(L[d]||[]).includes(id));if(!days.length)return null;STORE.set(s=>{const L=s.routine.habitLog;days.forEach(d=>{L[d]=(L[d]||[]).filter(x=>x!==id);if(!L[d].length)delete L[d]})});return{id,days}},back(sn){if(!sn)return;STORE.set(s=>{const L=s.routine.habitLog;sn.days.forEach(d=>{L[d]=L[d]||[];if(!L[d].includes(sn.id))L[d].push(sn.id)})})}}; /* só os itens ativos (não arquivados) */
+const ARB=(k,x)=>(k==='habit'||k==='goal')?`<button type="button" class="ghost sm" data-action="carch" data-k="${k}" data-id="${E(x.id)}">${x.archived?'Restaurar':'Arquivar'}</button>`:'';
+const RW=(k,x,main,meta,lead='',btn='',cls='')=>`<div class="row"><div class="row-main">${lead}<div><div class="row-title ${cls}">${main}</div><div class="row-meta">${meta}</div></div></div><div class="row-btns">${btn}${ARB(k,x)}<button type="button" class="ghost sm" data-action="cedit" data-k="${k}" data-id="${E(x.id)}">Editar</button><button type="button" class="ghost sm" data-action="cdel" data-k="${k}" data-id="${E(x.id)}">Excluir</button></div></div>`;
 const addBtn=(k,l)=>`<button type="button" class="primary" data-action="cadd" data-k="${k}">${ico('plus')} ${l}</button>`;
 const box=(t,inner,k,l)=>`<div class="card"><div class="card-head"><h3>${t}</h3>${k?addBtn(k,l||'Novo').replace('primary','primary sm'):''}</div>${inner}</div>`;
 const RP=(id,tabs,body,btn)=>(r,st)=>{const m=MOD(id),i=Math.min(Math.max(+r.tab||0,0),tabs.length-1);return gate([E(m.category),`${ico(m.icon)} ${E(m.name)}`,E(m.desc),btn(i)])+UI.stats(m.summary(st))+UI.tabs(tabs,i,'#/m/'+id)+`<div role="tabpanel" aria-labelledby="tab-${i}">${body[i](st)}</div>`};
@@ -1058,7 +1067,7 @@ const rotinaRender=RP('rotina',['Hoje','Amanhã','Semana','Hábitos','Diário','
   st=>{const T=UTIL.today(),L=sortBy(st.routine.tasks.filter(t=>late(t,T)),t=>t.date);return (L.length?box('Atrasadas',`<div class="list">${L.map(t=>trow(t,t.date)).join('')}</div>`):'')+box('Hoje',dayList(st,T),'task','Nova tarefa')},
   st=>box('Amanhã',dayList(st,addD(UTIL.today(),1)),'task','Nova tarefa'),
   st=>[0,1,2,3,4,5,6].map(i=>{const d=addD(WK0(),i);return box(new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}),dayList(st,d))}).join(''),
-  st=>{const H=st.routine.habits.filter(h=>!h.archived);return box('Hábitos (toque nos círculos da semana, de segunda a domingo)',H.length?`<div class="list">${H.map(h=>{const b=HB(st,h);return RW('habit',h,`<span class="dot" style="background:var(--${h.color||'accent'});display:inline-block;margin-right:6px"></span>`+E(h.title||h.name),`${h.goal?'Meta: '+E(h.goal)+' · ':''}${h.freq==='days'?'Dias: '+String(h.days||'').split(',').filter(Boolean).map(i=>'DSTQQSS'[+i]).join('')+' · ':''}Sequência: ${b.n} dia(s) · Melhor: ${b.b}${h.legacyStreak&&!b.b?' · antes: '+h.legacyStreak:''}`+dots(h,b))}).join('')}</div>`:UI.empty('Nenhum hábito ainda.',addBtn('habit','Novo hábito')),'habit','Novo hábito')},
+  st=>{const H=st.routine.habits.filter(h=>!h.archived);return box('Hábitos (toque nos círculos da semana, de segunda a domingo)',H.length?`<div class="list">${H.map(h=>{const b=HB(st,h);return RW('habit',h,`<span class="dot" style="background:var(--${h.color||'accent'});display:inline-block;margin-right:6px"></span>`+E(h.title||h.name),`${h.goal?'Meta: '+E(h.goal)+' · ':''}${h.freq==='days'?'Dias: '+String(h.days||'').split(',').filter(Boolean).map(i=>'DSTQQSS'[+i]).join('')+' · ':''}Sequência: ${b.n} dia(s) · Melhor: ${b.b}${h.legacyStreak&&!b.b?' · antes: '+h.legacyStreak:''}`+dots(h,b))}).join('')}</div>`:UI.empty('Nenhum hábito ainda.',addBtn('habit','Novo hábito')),'habit','Novo hábito')+ARCH(st,'habit')},
   st=>{const J=Object.entries(st.routine.journal).sort().reverse().slice(0,7);return box('Últimos registros',J.length?`<div class="list">${J.map(([d,j])=>`<div class="row"><div class="row-main"><div><div class="row-title">${UTIL.dateBR(d)} · humor ${+j.mood||'-'}/5</div><div class="row-meta">${E(j.text||'')}</div></div></div></div>`).join('')}</div>`:UI.empty('Nada escrito ainda.'))},
   st=>CALT(st),st=>EVT(st),st=>REVT(st)
 ],i=>i===5?'':i===6?addBtn('event','Novo compromisso'):i===7?`<button type="button" class="primary" data-action="rev">${ico('plus')} Revisar semana</button>`:i===3?addBtn('habit','Novo hábito'):i===4?`<button type="button" class="primary" data-action="jour">${ico('plus')} Escrever hoje</button>`:addBtn('task','Nova tarefa'));
@@ -1337,7 +1346,7 @@ const RADAR=v=>{const c=140,R=100,n=AREAS.length,pt=(i,r)=>{const a=-Math.PI/2+i
   return `<svg viewBox="0 0 280 280" role="img" aria-label="Roda da vida" style="width:100%;max-width:340px;height:auto">${[.25,.5,.75,1].map(k=>`<polygon points="${P(()=>R*k)}" fill="none" stroke="var(--line)"/>`).join('')}<polygon points="${P(i=>R*(+v[i]||0)/10)}" fill="var(--accent)" fill-opacity=".25" stroke="var(--accent)" stroke-width="2"/>${AREAS.map((a,i)=>{const [x,y]=pt(i,R+16);return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--muted)">${a}</text>`}).join('')}</svg>`};
 ACTIONS.wheel=()=>{const W=STORE.get().goals.wheel,cur=W[Object.keys(W).sort().pop()]||[],o=UI.modal('Roda da vida',UI.form(AREAS.map((a,i)=>['a'+i,a+' (0–10)','number'])),o=>{const r=UI.read(o),v=AREAS.map((_,i)=>Math.min(10,Math.max(0,UTIL.num(r['a'+i]))));STORE.set(s=>{s.goals.wheel[wk(T0())]=v});ROUTER.render();UI.toast('Roda registrada')});AREAS.forEach((_,i)=>{o.querySelector('[name=a'+i+']').value=cur[i]??''});o.validate()};
 RICH.goals=RP('goals',['Metas','Projetos','Roda da vida','Desafios','Gratidão','Valores','Mural','Cartas'],[
- st=>TAB('Metas','goal',st.goals.goals,g=>{const p=gp(g),marcos=g.type==='marcos';return RW('goal',g,E(g.title)+(g.main?' '+UI.badge('Principal','ok'):''),(marcos?`${(g.actions||[]).filter(a=>a.done).length} de ${(g.actions||[]).length} marcos · ${p}%`:`${fmt1(+g.current||0)} de ${fmt1(+g.target||0)} ${E(g.unit||'')} · ${p}%${g.deadline?' · prazo '+dbr(g.deadline):''}${E(pace(g))}`)+bar(p,p>=100?'good':'accent')+(marcos&&(g.actions||[]).length?`<div class="lo-quick" style="margin-top:8px">${g.actions.map((a,i)=>`<label class="chk" style="font-size:12px"><input type="checkbox" data-action="gact" data-id="${E(g.id)}" data-i="${i}" ${a.done?'checked':''}> ${E(a.text)}</label>`).join('')}</div>`:''),'',AB('gmain',{id:g.id},g.main?'Tirar destaque':'Destacar')+(marcos?'':AB('gprog',{id:g.id},'Atualizar')))},'Nova meta'),
+ st=>TAB('Metas','goal',ACT(st.goals.goals),g=>{const p=gp(g),marcos=g.type==='marcos';return RW('goal',g,E(g.title)+(g.main?' '+UI.badge('Principal','ok'):''),(marcos?`${(g.actions||[]).filter(a=>a.done).length} de ${(g.actions||[]).length} marcos · ${p}%`:`${fmt1(+g.current||0)} de ${fmt1(+g.target||0)} ${E(g.unit||'')} · ${p}%${g.deadline?' · prazo '+dbr(g.deadline):''}${E(pace(g))}`)+bar(p,p>=100?'good':'accent')+(marcos&&(g.actions||[]).length?`<div class="lo-quick" style="margin-top:8px">${g.actions.map((a,i)=>`<label class="chk" style="font-size:12px"><input type="checkbox" data-action="gact" data-id="${E(g.id)}" data-i="${i}" ${a.done?'checked':''}> ${E(a.text)}</label>`).join('')}</div>`:''),'',AB('gmain',{id:g.id},g.main?'Tirar destaque':'Destacar')+(marcos?'':AB('gprog',{id:g.id},'Atualizar')))},'Nova meta')+ARCH(st,'goal'),
  st=>TAB('Projetos','proj',st.goals.projects,x=>RW('proj',x,E(x.title),`${UI.badge({andamento:'Em andamento',pausado:'Pausado',concluido:'Concluído'}[x.status]||'Em andamento',x.status==='concluido'?'ok':'')} ${x.deadline?'prazo '+dbr(x.deadline):''}`),'Novo projeto'),
  st=>{const W=st.goals.wheel,K=Object.keys(W).sort(),v=W[K[K.length-1]];return box('Roda da vida'+(K.length?' · semana de '+dbr(K[K.length-1]):''),v?`<div style="display:grid;place-items:center">${RADAR(v)}</div>`:UI.empty('Avalie de 0 a 10 cada área da sua vida.'),null)+`<div class="btns"><button type="button" class="primary" data-action="wheel">${ico('plus')} Avaliar esta semana</button></div>`},
  st=>TAB('Desafios','chal',st.goals.challenges,x=>{const m=(x.marks||[]).length,n=+x.days||30,p=Math.min(100,Math.round(100*m/n)),on=(x.marks||[]).includes(T0());return RW('chal',x,E(x.title),`${m} de ${n} dias · ${p}%${bar(p,'good')}`,'',AB('cmark',{id:x.id},on?'Desmarcar hoje':'Marcar hoje'))},'Novo desafio'),
@@ -1346,28 +1355,120 @@ RICH.goals=RP('goals',['Metas','Projetos','Roda da vida','Desafios','Gratidão',
  st=>TAB('Mural de visão','mural',st.goals.mural,x=>RW('mural',x,E(x.title),'&nbsp;'),'Novo item'),
  st=>TAB('Cartas ao futuro','letter',st.goals.futureLetters,x=>{const lock=x.openOn&&x.openOn>T0();return RW('letter',x,E(x.title),lock?`Fechada até ${dbr(x.openOn)}`:E(x.text||''))},'Nova carta')
 ],i=>addBtn(['goal','proj','','chal','','value','mural','letter'][i]||'goal','Novo').replace(/Novo/,['Nova meta','Novo projeto','','Novo desafio','','Novo valor','Novo item','Nova carta'][i]).replace(i===2||i===4?/^.*$/:/$^/,''));
-sm('goals',st=>{const G=st.goals.goals,m=G.find(g=>g.main)||G[0],dl=sortBy(G.filter(g=>g.deadline&&gp(g)<100&&g.deadline>=T0()),g=>g.deadline)[0];return[{label:'Meta principal',value:m?gp(m)+'%':'—'},{label:'Metas ativas',value:String(cnt(G,g=>gp(g)<100))},{label:'Projetos',value:String(cnt(st.goals.projects,p=>p.status!=='concluido'))},{label:'Próximo prazo',value:dl?dbr(dl.deadline):'—'}]});
-HK('goals',{alerts:(st,h)=>st.goals.goals.filter(g=>g.deadline&&gp(g)<100&&dd(g.deadline)<=7).map(g=>({level:dd(g.deadline)<0?'danger':'warn',text:(dd(g.deadline)<0?'Meta vencida: ':'Prazo em ≤ 7 dias: ')+g.title,route:'#/m/goals'})),daily:(st,d)=>st.goals.goals.filter(g=>g.deadline===d).map(g=>({time:'',title:'Prazo: '+g.title,meta:'Meta'}))});
+sm('goals',st=>{const G=ACT(st.goals.goals),m=G.find(g=>g.main)||G[0],dl=sortBy(G.filter(g=>g.deadline&&gp(g)<100&&g.deadline>=T0()),g=>g.deadline)[0];return[{label:'Meta principal',value:m?gp(m)+'%':'—'},{label:'Metas ativas',value:String(cnt(G,g=>gp(g)<100))},{label:'Projetos',value:String(cnt(st.goals.projects,p=>p.status!=='concluido'))},{label:'Próximo prazo',value:dl?dbr(dl.deadline):'—'}]});
+HK('goals',{alerts:(st,h)=>ACT(st.goals.goals).filter(g=>g.deadline&&gp(g)<100&&dd(g.deadline)<=7).map(g=>({level:dd(g.deadline)<0?'danger':'warn',text:(dd(g.deadline)<0?'Meta vencida: ':'Prazo em ≤ 7 dias: ')+g.title,route:'#/m/goals'})),daily:(st,d)=>ACT(st.goals.goals).filter(g=>g.deadline===d).map(g=>({time:'',title:'Prazo: '+g.title,meta:'Meta'}))});
 
 /* ===== TREINO ===== */
 const vol=x=>(+x.sets||1)*(+x.reps||0)*(+x.load||0),e1=x=>(+x.load||0)*(1+(+x.reps||0)/30);
 const REC=st=>{const r={};st.workout.sessions.forEach(x=>{if(!+x.load)return;const k=String(x.title).toLowerCase();if(!r[k]||e1(x)>e1(r[k]))r[k]=x});return r};
-const tplT=st=>st.workout.templates.find(t=>String(t.day)===String(wd(T0())));
+const tplT=st=>{const p=WD.get(st,wd(T0()));return (p.ex.length||p.title)?{title:p.title||'Treino',exs:p.ex.map(e=>e.name).join(', ')}:null};
 const srow=(x,R)=>{const u=WUNIT();return RW('sess',x,E(x.title)+(R[String(x.title).toLowerCase()]===x?' '+UI.badge('Recorde','ok'):''),`${dbr(tdate(x))}${+x.load?` · ${x.sets||1}×${x.reps||0} com ${WU(x.load,u)} ${u} · volume ${WU(vol(x),u)} ${u} · 1RM ≈ ${WU(e1(x),u)} ${u}`:''}${x.note?' · '+E(x.note):''}`)};
-RICH.treino=RP('treino',['Hoje','Semana','Sessões','Templates','Progressão','Recordes','Configurar'],[
- st=>{const t=tplT(st),R=REC(st),H=st.workout.sessions.filter(x=>tdate(x)===T0());return box(t?'Hoje: '+E(t.title):'Hoje',t?`<p>${E(t.exs||'Sem exercícios listados.')}</p>`:'<p class="module-sum">Sem treino planejado para hoje. Crie um template e configure os dias.</p>','sess','Registrar exercício')+box('Registrado hoje',lst2(H,x=>srow(x,R),'<p class="module-sum">Nada registrado ainda.</p>'))},
- st=>{const plan=st.settings.workout.plan||{};return [1,2,3,4,5,6,0].map(d=>{const Ts=st.workout.templates.filter(t=>{const ds=plan[t.id]??String(t.day??'');return String(ds).split(',').map(x=>x.trim()).includes(String(d))}),S=st.workout.sessions.filter(x=>tdate(x)===addD(wk(T0()),d===0?6:d-1));return box(DAYS.find(x=>x[0]===String(d))?.[1]||'Domingo',Ts.length?Ts.map(t=>`<div class="row"><div class="row-main"><div><div class="row-title">${E(t.title)}</div><div class="row-meta">${E(t.exs||'')}</div></div></div>${S.some(x=>x.templateId===t.id||x.title===t.title)?UI.badge('Feito','ok'):UI.badge('Planejado','warn')}</div>`).join(''):'<p class="module-sum">Descanso</p>')}).join('')},
+/* ===== TREINO por dia da semana (estilo Selfit) ===== */
+const WLIB={
+ 'Peito':['Supino reto com barra','Supino inclinado com halteres','Crucifixo com halteres','Flexão de braço','Crossover na polia','Peck deck'],
+ 'Costas':['Puxada frontal','Remada baixa','Remada curvada com barra','Remada unilateral com halter','Pulldown com braço reto','Barra fixa assistida'],
+ 'Ombros':['Desenvolvimento com halteres','Elevação lateral','Elevação frontal','Crucifixo inverso','Desenvolvimento Arnold'],
+ 'Bíceps':['Rosca direta','Rosca alternada','Rosca martelo','Rosca scott'],
+ 'Tríceps':['Tríceps pulley','Tríceps testa','Tríceps francês','Mergulho no banco'],
+ 'Quadríceps':['Agachamento livre','Leg press 45°','Cadeira extensora','Afundo','Agachamento búlgaro'],
+ 'Posterior':['Mesa flexora','Stiff','Levantamento terra romeno','Flexora em pé'],
+ 'Glúteos':['Elevação pélvica','Cadeira abdutora','Glúteo na polia','Agachamento sumô'],
+ 'Panturrilha':['Panturrilha em pé','Panturrilha sentado'],
+ 'Abdômen':['Abdominal supra','Prancha','Elevação de pernas','Abdominal bicicleta']
+};
+const wgroup=n=>Object.keys(WLIB).find(g=>WLIB[g].some(x=>x.toLowerCase()===String(n||'').trim().toLowerCase()))||'';
+const WSPLITS={
+ fb:{n:'Full Body',S:['A','B','C'].map(x=>({t:'Full Body '+x,g:['Peito','Costas','Quadríceps','Posterior','Ombros','Abdômen']}))},
+ ab:{n:'AB — Superior / Inferior',S:[{t:'Treino A — Superior',g:['Peito','Costas','Ombros','Bíceps','Tríceps']},{t:'Treino B — Inferior',g:['Quadríceps','Posterior','Glúteos','Panturrilha','Abdômen']}]},
+ abc:{n:'ABC',S:[{t:'Treino A — Peito, Ombros e Tríceps',g:['Peito','Ombros','Tríceps']},{t:'Treino B — Costas, Bíceps e Abdômen',g:['Costas','Bíceps','Abdômen']},{t:'Treino C — Pernas',g:['Quadríceps','Posterior','Glúteos','Panturrilha']}]},
+ abcd:{n:'ABCD',S:[{t:'Treino A — Peito e Tríceps',g:['Peito','Tríceps']},{t:'Treino B — Costas e Bíceps',g:['Costas','Bíceps']},{t:'Treino C — Pernas',g:['Quadríceps','Posterior','Glúteos','Panturrilha']},{t:'Treino D — Ombros e Abdômen',g:['Ombros','Abdômen']}]},
+ ppl:{n:'Push / Pull / Legs',S:[{t:'Push — Empurrar',g:['Peito','Ombros','Tríceps']},{t:'Pull — Puxar',g:['Costas','Bíceps','Abdômen']},{t:'Legs — Pernas',g:['Quadríceps','Posterior','Glúteos','Panturrilha']}]}
+};
+const WDAYS_N={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+const WBIG=['Peito','Costas','Quadríceps','Posterior'],WMED=['Ombros','Glúteos'];
+const wgenPlan=(lv,sp,nd)=>{
+  const S=WSPLITS[sp].S,days={},occ={};
+  (WDAYS_N[nd]||WDAYS_N[3]).forEach((d,i)=>{
+    const si=i%S.length,ss=S[si],o=occ[si]=(occ[si]??-1)+1,ex=[];
+    ss.g.forEach(g=>{
+      const big=WBIG.includes(g),med=WMED.includes(g),N=sp==='fb'?(big?{ini:1,int:1,avc:2}:{ini:1,int:1,avc:1}):sp==='ab'?(big?{ini:1,int:2,avc:3}:med?{ini:1,int:1,avc:2}:{ini:1,int:1,avc:2}):(big?{ini:2,int:3,avc:4}:med?{ini:1,int:2,avc:3}:{ini:1,int:2,avc:2}),L=WLIB[g],c=Math.min(N[lv]||1,L.length);
+      for(let j=0;j<c;j++){
+        const name=L[(o+j)%L.length];let sets=3,reps='12';
+        if(g==='Abdômen')reps=name==='Prancha'?'40s':'15';
+        else if(g==='Panturrilha')reps='15';
+        else if(big&&j===0){const x={ini:[3,'12'],int:[4,'8-10'],avc:[4,'6-8']}[lv]||[3,'12'];sets=x[0];reps=x[1]}
+        else if(lv==='int')reps='10-12';
+        else if(lv==='avc'){sets=4;reps='8-12'}
+        ex.push({id:UTIL.uid(),name,sets,reps,group:g});
+      }
+    });
+    days[String(d)]={title:ss.t,ex:ex.slice(0,12)};
+  });
+  return days;
+};
+/* plano de cada dia: workout.days[dia]; se ainda não existir, vem dos templates antigos (somente leitura até editar) */
+const WD={
+  get(st,d){
+    const k=String(d),D=(st.workout.days||{})[k];if(D)return D;
+    const plan=(st.settings.workout&&st.settings.workout.plan)||{},ts=st.workout.templates.filter(t=>String(plan[t.id]??String(t.day??'')).split(',').map(x=>x.trim()).includes(k));
+    if(!ts.length)return{title:'',ex:[]};
+    return{title:ts.map(t=>t.title).join(' + '),ex:ts.flatMap(t=>String(t.exs||'').split(',').map(x=>x.trim()).filter(Boolean).map((n,i)=>({id:'lg_'+t.id+'_'+i,name:n,sets:3,reps:'10',group:wgroup(n)})))};
+  },
+  ensure(s,d){
+    s.workout.days=s.workout.days||{};const k=String(d);
+    if(!s.workout.days[k]){const g=WD.get(s,d);s.workout.days[k]={title:g.title,ex:g.ex.map(e=>({...e}))}}
+    return s.workout.days[k];
+  }
+};
+
+const wdate=d=>{const T=T0(),x=addD(wk(T),String(d)==='0'?6:+d-1);return x>T?T:x};
+const wfut=d=>addD(wk(T0()),String(d)==='0'?6:+d-1)>T0();
+let WSEL=null;const wsel=()=>WSEL===null?String(wd(T0())):String(WSEL);
+const wdn=d=>(DAYS.find(x=>x[0]===String(d))||['','Dia'])[1];
+const lastOf=(st,n)=>sortBy(st.workout.sessions.filter(x=>String(x.title).toLowerCase()===String(n).toLowerCase()),tdate,1)[0];
+const wbtn=(a,d,id,l)=>`<button type="button" class="ghost sm" data-action="${a}" data-d="${d}" data-id="${E(id)}">${l}</button>`;
+const wtab=st=>{
+  const sel=wsel(),T=T0(),P=WD.get(st,sel),dt=wdate(sel),isT=sel===String(wd(T)),fut=wfut(sel);
+  const chips=DAYS.map(([k,l])=>{const n=WD.get(st,k).ex.length;return `<button type="button" class="wday${k===sel?' on':''}" data-action="wsel" data-d="${k}" aria-pressed="${k===sel}" aria-label="${l}, ${n?n+' exercícios':'descanso'}"><b>${l.slice(0,3)}</b><small>${n?n+' ex.':'—'}</small>${String(wd(T))===k?'<i class="wtoday"></i>':''}</button>`}).join('');
+  const isDone=n=>fut?null:st.workout.sessions.find(x=>tdate(x)===dt&&String(x.title).toLowerCase()===String(n).toLowerCase());
+  const nd=P.ex.filter(e=>isDone(e.name)).length,u=WUNIT();
+  const rows=P.ex.map(e=>{const s=isDone(e.name),l=lastOf(st,e.name);return `<div class="row${s?' is-done':''}"><div class="row-main"><div><div class="row-title">${E(e.name)}${s?' '+UI.badge('Feito','ok'):''}</div><div class="row-meta">${E(e.sets||3)}×${E(e.reps||'10')}${+e.load?' · '+WU(e.load,u)+' '+u:''}${e.group?' · '+E(e.group):''}${l&&+l.load&&+l.load!==+e.load?' · última carga '+WU(l.load,u)+' '+u:''}</div></div></div><div class="row-btns">${s?wbtn('wundo',sel,s.id,'Desfazer'):wbtn('wlog',sel,e.id,'Registrar')}${wbtn('wedit',sel,e.id,'Editar')}${wbtn('wswap',sel,e.id,'Trocar')}${wbtn('wrem',sel,e.id,'Remover')}</div></div>`}).join('');
+  const body=P.ex.length
+    ?UI.progress(Math.round(100*nd/P.ex.length),'Exercícios feitos')+`<p class="module-sum">${nd} de ${P.ex.length} feito(s) ${isT?'hoje':fut?'(dia ainda não chegou)':'em '+dbr(dt)}</p><div class="list">${rows}</div><div class="btns" style="margin-top:12px"><button type="button" class="secondary sm" data-action="wname" data-d="${sel}">Nomear treino</button> <button type="button" class="secondary sm" data-action="wclear" data-d="${sel}">Limpar dia</button> <button type="button" class="secondary sm" data-action="cadd" data-k="wgen">Gerar treino</button></div>`
+    :UI.empty('Dia livre. Adicione exercícios ou gere um treino pronto.',`<div class="btns">${addBtn('wex','Adicionar exercício')} <button type="button" class="secondary" data-action="cadd" data-k="wgen">Gerar treino</button></div>`);
+  return `<div class="wdays" role="group" aria-label="Dia da semana">${chips}</div>`+box(E(wdn(sel))+(isT?' · hoje':'')+(P.title?' — '+E(P.title):''),body,P.ex.length?'wex':'','Adicionar exercício');
+};
+const wmodal=(title,fields,vals,onOk)=>{
+  const o=UI.modal(title,UI.form(fields),onOk);
+  Object.entries(vals||{}).forEach(([k,v])=>{const i=o.querySelector('[name='+k+']');if(i&&v!=null)i.value=v});
+  const n=o.querySelector('[name=name]');
+  if(n){n.setAttribute('list','wexlib');o.querySelector('.lo-form').insertAdjacentHTML('beforeend','<datalist id="wexlib">'+Object.values(WLIB).flat().map(x=>`<option value="${E(x)}">`).join('')+'</datalist>')}
+  o.validate();return o;
+};
+const wfind=(s,d,id)=>{const D=WD.ensure(s,d);return[D,D.ex.findIndex(e=>e.id===id)]};
+const WEXF=[['name','Exercício','text'],['sets','Séries','number'],['rp','Repetições (ex.: 12 ou 8-12)','text'],['load','Carga (kg)','number']];
+ACTIONS.wsel=d=>{WSEL=d.d;ROUTER.render()};
+ACTIONS.wadd=()=>{const d=wsel();wmodal('Adicionar exercício — '+wdn(d),WEXF,{sets:'3',rp:'10'},o=>{const v=UI.read(o);STORE.set(s=>{WD.ensure(s,d).ex.push({id:UTIL.uid(),name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:wgroup(v.name)})});ROUTER.render();UI.toast('Exercício adicionado')})};
+ACTIONS.wedit=d=>{const e=WD.get(STORE.get(),d.d).ex.find(x=>x.id===d.id);if(!e)return;wmodal('Editar exercício',WEXF,{name:e.name,sets:e.sets,rp:e.reps,load:+e.load||''},o=>{const v=UI.read(o);STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i<0)return;Object.assign(D.ex[i],{name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:wgroup(v.name)||D.ex[i].group||''})});ROUTER.render();UI.toast('Salvo')})};
+ACTIONS.wrem=d=>{let rem=null,idx=-1;STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i<0)return;idx=i;rem=D.ex.splice(i,1)[0]});if(!rem)return;ROUTER.render();UI.toast('Exercício removido',()=>{STORE.set(s=>{const D=WD.ensure(s,d.d);D.ex.splice(Math.min(idx,D.ex.length),0,rem)});ROUTER.render()})};
+ACTIONS.wswap=d=>{const P=WD.get(STORE.get(),d.d),e=P.ex.find(x=>x.id===d.id);if(!e)return;const g=e.group||wgroup(e.name);if(!g){ACTIONS.wedit(d);return}const alt=WLIB[g].filter(n=>!P.ex.some(x=>x.name===n));if(!alt.length){UI.toast('Sem outra opção de '+g+'. Use Editar para escolher.');return}const nn=alt[Math.floor(Math.random()*alt.length)],old=e.name;STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0){D.ex[i].name=nn;D.ex[i].group=g}});ROUTER.render();UI.toast(old+' → '+nn,()=>{STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0)D.ex[i].name=old});ROUTER.render()})};
+ACTIONS.wlog=d=>{const st=STORE.get(),e=WD.get(st,d.d).ex.find(x=>x.id===d.id);if(!e)return;const l=lastOf(st,e.name),date=wdate(d.d);wmodal('Registrar — '+e.name,[['sets','Séries','number'],['reps','Repetições','number',{required:true}],['load','Carga (kg)','number'],['note','Observação','text']],{sets:e.sets||3,reps:parseInt(e.reps)||'',load:+e.load?e.load:(l&&+l.load?l.load:'')},o=>{const v=UI.read(o),id=UTIL.uid(),t=UTIL.nowISO();STORE.set(s=>{const[D,xi]=wfind(s,d.d,d.id);if(xi>=0&&UTIL.num(v.load))D.ex[xi].load=UTIL.num(v.load);s.workout.sessions.push({id,createdAt:t,updatedAt:t,title:e.name,date,sets:UTIL.num(v.sets)||e.sets||1,reps:UTIL.num(v.reps),load:UTIL.num(v.load),note:v.note||'',dayKey:d.d,exId:e.id})});ROUTER.render();UI.toast('Registrado: '+e.name);GAME.afterSave('workout.sessions',id,false)})};
+ACTIONS.wundo=d=>ACTIONS.cdel({k:'sess',id:d.id});
+ACTIONS.wname=d=>{const P=WD.get(STORE.get(),d.d);wmodal('Nome do treino',[['title','Nome (ex.: Treino A — Peito e tríceps)','text']],{title:P.title},o=>{const v=UI.read(o);STORE.set(s=>{WD.ensure(s,d.d).title=v.title});ROUTER.render()})};
+ACTIONS.wclear=d=>{const prev=JSON.stringify(WD.get(STORE.get(),d.d));STORE.set(s=>{const D=WD.ensure(s,d.d);D.title='';D.ex=[]});ROUTER.render();UI.toast('Dia limpo',()=>{STORE.set(s=>{s.workout.days[d.d]=JSON.parse(prev)});ROUTER.render()})};
+ACTIONS.wgen=()=>{const st=STORE.get(),has=Object.values(st.workout.days||{}).some(x=>x&&x.ex&&x.ex.length)||st.workout.templates.length>0;const o=wmodal('Gerar treino',[['lv','Nível','select',[['ini','Iniciante'],['int','Intermediário'],['avc','Avançado']]],['sp','Tipo de treino','select',Object.entries(WSPLITS).map(([k,v])=>[k,v.n])],['nd','Dias por semana','select',[2,3,4,5,6].map(n=>[String(n),n+' dias'])]],{nd:'3'},o=>{const v=UI.read(o),nd=+v.nd||3,days=wgenPlan(v.lv,v.sp,nd),prev=JSON.stringify(STORE.get().workout.days||{});STORE.set(s=>{const all={};[1,2,3,4,5,6,0].forEach(k=>{all[String(k)]=days[String(k)]||{title:'',ex:[]}});s.workout.days=all});WSEL=String((WDAYS_N[nd]||WDAYS_N[3])[0]);ROUTER.render();UI.toast('Treino gerado',()=>{STORE.set(s=>{s.workout.days=JSON.parse(prev)});ROUTER.render()})});if(has)o.querySelector('.lo-form').insertAdjacentHTML('beforeend','<p class="help">Isso substitui o plano atual (dá para desfazer logo depois).</p>')};
+
+RICH.treino=RP('treino',['Treinos','Histórico','Progressão','Recordes','Configurar'],[
+ st=>wtab(st),
  st=>{const R=REC(st);return TAB('Sessões','sess',sortBy(st.workout.sessions,x=>tdate(x),1).slice(0,40),x=>srow(x,R),'Registrar exercício')},
- st=>TAB('Templates de treino','tpl',st.workout.templates,t=>{const ds=(st.settings.workout.plan||{})[t.id]??String(t.day??'');return RW('tpl',t,E(t.title),`${ds.split(',').map(d=>DAYS.find(x=>x[0]===d)?.[1]).filter(Boolean).join(', ')||'Sem dia'} · ${E(t.exs||'')}`)},'Novo treino'),
  st=>{const by={};st.workout.sessions.filter(x=>+x.load).forEach(x=>(by[String(x.title).toLowerCase()]=by[String(x.title).toLowerCase()]||[]).push(x));const K=Object.entries(by).filter(([,a])=>a.length>1).sort((a,b)=>b[1].length-a[1].length).slice(0,4);return K.length?K.map(([k,a])=>box(E(a[0].title)+' · carga',SVGL(sortBy(a,tdate).slice(-12).map(x=>({l:dbr(tdate(x)),v:+x.load}))))).join(''):box('Progressão',UI.empty('Registre o mesmo exercício com carga em 2 dias para ver a evolução.'))},
  st=>{const R=Object.values(REC(st));return box('Recordes (1RM estimado, fórmula de Epley)',lst2(sortBy(R,x=>e1(x),1),x=>`<div class="row"><div class="row-main"><div><div class="row-title">${E(x.title)}</div><div class="row-meta">${WU(e1(x))} ${WUNIT()} · ${WU(x.load)} ${WUNIT()} × ${x.reps||0} · ${dbr(tdate(x))}</div></div></div></div>`,UI.empty('Os recordes aparecem quando você registra cargas.')))},
- st=>{const P=st.settings.workout||{unit:'kg',plan:{}};return box('Configurar unidade',`<p>Unidade de exibição das cargas: <b>${E(P.unit||'kg')}</b></p><div class="btns"><button type="button" class="secondary" data-action="wunit">Alternar kg / lb</button></div>`)+box('Dias dos treinos',st.workout.templates.length?`<div class="list">${st.workout.templates.map(t=>{const days=(P.plan&&P.plan[t.id])||String(t.day??'');return `<div class="row"><div class="row-main"><div><div class="row-title">${E(t.title)}</div><div class="row-meta">${E(days.split(',').map(d=>DAYS.find(x=>x[0]===d)?.[1]).filter(Boolean).join(', ')||'Sem dia')}</div></div></div><div class="row-btns">${AB('tplcfg',{id:t.id},'Configurar dias')}</div></div>`}).join('')}</div>`:UI.empty('Crie um template primeiro.',addBtn('tpl','Novo treino')))}
-],i=>i===1?'':i===6?`<div class="btns"><button type="button" class="primary" data-action="wunit">Unidade: ${E(STORE.get().settings.workout.unit||'kg')}</button></div>`:addBtn(['sess','sess','tpl','sess','sess'][Math.max(0,i-2)]||'sess',['Registrar exercício','Registrar exercício','Novo treino','Registrar exercício','Registrar exercício'][Math.max(0,i-2)]||'Registrar exercício'));
+ st=>{const P=st.settings.workout||{unit:'kg'};return box('Unidade das cargas',`<p>Unidade de exibição das cargas: <b>${E(P.unit||'kg')}</b></p><div class="btns"><button type="button" class="secondary" data-action="wunit">Alternar kg / lb</button></div>`)+box('Plano de treino',`<p class="module-sum">Seu plano fica na aba <b>Treinos</b>: escolha o dia da semana, adicione, edite, troque ou remova exercícios. Use <b>Gerar treino</b> para montar um plano pronto (Full Body, AB, ABC, ABCD ou Push/Pull/Legs) por nível.</p><div class="btns"><button type="button" class="secondary" data-action="cadd" data-k="wgen">Gerar treino</button></div>`)}
+],i=>i===0?addBtn('wgen','Gerar treino'):i===1?addBtn('sess','Registrar exercício'):i===4?`<div class="btns"><button type="button" class="primary" data-action="wunit">Unidade: ${E(STORE.get().settings.workout.unit||'kg')}</button></div>`:'');
 ACTIONS.wunit=()=>{const o=['kg','lb'],cur=STORE.get().settings.workout.unit||'kg';STORE.set(s=>s.settings.workout.unit=o[(o.indexOf(cur)+1)%2]);ROUTER.render();UI.toast('Unidade: '+STORE.get().settings.workout.unit)};
-ACTIONS.tplcfg=d=>{const st=STORE.get(),t=st.workout.templates.find(x=>x.id===d.id);if(!t)return;const p=st.settings.workout.plan||{},o=UI.modal('Dias de '+t.title,`<div class="field"><label>Dias da semana</label><div>${DAYS.map(([k,l])=>`<label class="chk"><input type="checkbox" data-day="${k}" ${String(p[t.id]??String(t.day??'')).split(',').includes(k)?'checked':''}> ${l}</label>`).join('')}</div></div>`,o=>{const days=[...o.querySelectorAll('[data-day]:checked')].map(x=>x.dataset.day);STORE.set(s=>{s.settings.workout.plan=s.settings.workout.plan||{};s.settings.workout.plan[t.id]=days.join(',')});ROUTER.render();UI.toast('Dias salvos')});o.validate()};
 
 sm('treino',st=>{const t=tplT(st),S=st.workout.sessions,ls=sortBy(S,tdate,1)[0];return[{label:'Treino de hoje',value:t?t.title:'Descanso'},{label:'Volume semanal',value:WU(sumR(S.filter(x=>tdate(x)>=wk(T0())),vol))+' '+WUNIT()},{label:'Recordes',value:String(Object.keys(REC(st)).length)},{label:'Última sessão',value:ls?cdn(dd(tdate(ls))):'—'}]});
-HK('treino',{daily:(st,d)=>{const plan=st.settings.workout.plan||{};const ts=st.workout.templates.filter(t=>String(plan[t.id]??String(t.day??'')).split(',').map(x=>x.trim()).includes(String(wd(d))));return ts.map(t=>({time:'',title:t.title,meta:'Treino'}))}});
+HK('treino',{daily:(st,d)=>{const p=WD.get(st,wd(d));return p.ex.length?[{time:'',title:p.title||'Treino',meta:'Treino · '+p.ex.length+' exercícios'}]:[]}});
 
 /* ===== DIETA ===== */
 const fastTxt=f=>{if(!f||!f.start)return'';const r=f.h-(Date.now()-f.start)/36e5;return r>0?`Faltam ${Math.floor(r)}h ${UTIL.pad(Math.floor(r%1*60))}min`:`Meta atingida (+${fmt1(-r)} h)`};
@@ -1531,16 +1632,73 @@ sm('relacionamentos',st=>{const P=st.people;return[{label:'Datas próximas (30 d
 HK('relacionamentos',{alerts:(st,h)=>[...st.people.filter(p=>p.last&&-dd(p.last)>30).map(p=>({level:'warn',text:'Sem contato há mais de 30 dias: '+p.title,route:'#/m/relacionamentos/0'})),...st.people.filter(p=>nb(p.date)!=null&&nb(p.date)<=7).map(p=>({level:'warn',text:`Aniversário ${cdn(nb(p.date))}: ${p.title}`,route:'#/m/relacionamentos/1'}))],daily:(st,d)=>st.people.filter(p=>p.date&&p.date.slice(5)===d.slice(5)).map(p=>({time:'',title:'Aniversário de '+p.title,meta:'Relacionamentos'}))});
 
 /* ===== PET ===== */
-ACTIONS.pinfo=()=>{const i=STORE.get().pet.info,o=UI.modal('Meu pet',UI.form([['name','Nome','text'],['species','Espécie','text'],['breed','Raça','text'],['birth','Nascimento','date0']]),o=>{const v=UI.read(o);STORE.set(s=>{s.pet.info={...s.pet.info,...v}});ROUTER.render()});o.querySelector('[name=name]').value=i.name||'';['species','breed','birth'].forEach(k=>o.querySelector('[name='+k+']').value=i[k]||'');o.validate()};
+/* ===== PET (vários pets, registros e fotos) ===== */
+const PET={
+  list:st=>{const p=st.pet.pets||[];return p.length?p:(st.pet.info&&st.pet.info.name?[{id:'p0',...st.pet.info}]:[])},
+  cur:st=>{const L=PET.list(st);return L.find(p=>p.id===st.pet.cur)||L[0]||null},
+  curId:()=>{const c=PET.cur(STORE.get());return c?c.id:''},
+  owner:(st,x)=>x.petId||((PET.list(st)[0]||{}).id||''),
+  mine:(st,A)=>{const c=PET.cur(st);return c?(A||[]).filter(x=>PET.owner(st,x)===c.id):(A||[])},
+  name:(st,x)=>{const p=PET.list(st).find(q=>q.id===PET.owner(st,x));return p&&p.name?p.name:''},
+  ensure:s=>{s.pet.pets=s.pet.pets||[];if(!s.pet.pets.length&&s.pet.info&&s.pet.info.name){s.pet.pets.push({id:'p0',...s.pet.info});s.pet.info={}}}
+};
+CR.plog={p:'pet.logs',n:'registro do pet',f:[['title','O que aconteceu? (ex.: ferida na pata)','text'],['date','Data','date'],['kind','Tipo','select',[['ferida','Ferida / machucado'],['foto','Foto de como está'],['outro','Observação']]],['note','Observação','text']]};
+['pvac','papp','pw','pexp','pmed','plog'].forEach(k=>{const c=CR[k],p0=c.post;c.post=x=>{if(p0)p0(x);if(!x.petId)x.petId=PET.curId()}});
+const petModal=id=>{
+  const st=STORE.get(),old=id&&PET.list(st).find(p=>p.id===id);
+  const o=UI.modal(old?'Editar pet':'Novo pet',UI.form([['name','Nome','text'],['species','Espécie (cão, gato…)','text',{required:false}],['breed','Raça','text',{required:false}],['birth','Nascimento','date0']]),o=>{
+    const v=UI.read(o);let nid=id;
+    STORE.set(s=>{PET.ensure(s);if(old){const p=s.pet.pets.find(q=>q.id===id);if(p)Object.assign(p,v)}else{nid=UTIL.uid();s.pet.pets.push({id:nid,createdAt:UTIL.nowISO(),...v})}s.pet.cur=nid});
+    ROUTER.render();UI.toast(old?'Salvo':'Pet cadastrado');
+  });
+  if(old)['name','species','breed','birth'].forEach(k=>{const i=o.querySelector('[name='+k+']');if(i)i.value=old[k]||''});
+  o.validate();
+};
+ACTIONS.pinfo=()=>{const c=PET.cur(STORE.get());petModal(c?c.id:null)};
+ACTIONS.padd=()=>petModal(null);
+ACTIONS.psel=d=>{STORE.set(s=>{s.pet.cur=d.id});ROUTER.render()};
+ACTIONS.pdel=d=>{
+  const st=STORE.get(),p=PET.list(st).find(x=>x.id===d.id);if(!p)return;
+  UI.confirm('Excluir '+(p.name||'este pet')+' e todos os registros dele (vacinas, consultas, peso, gastos e fotos)?',()=>{
+    STORE.set(s=>{PET.ensure(s);const f=(s.pet.pets[0]||{}).id,mine=x=>(x.petId||f)===d.id;
+      ['vaccines','appointments','weights','meds','expenses','logs'].forEach(k=>{s.pet[k]=(s.pet[k]||[]).filter(x=>!mine(x))});
+      s.pet.pets=s.pet.pets.filter(x=>x.id!==d.id);if(s.pet.cur===d.id)s.pet.cur=(s.pet.pets[0]||{}).id||'';if(!s.pet.pets.length)s.pet.info={}});
+    ROUTER.render();UI.toast('Pet excluído');
+  });
+};
+const PETBAR=st=>{
+  const L=PET.list(st),c=PET.cur(st);
+  return `<div class="card"><div class="pets" role="group" aria-label="Meus pets">${L.map(p=>`<button type="button" class="pchip${c&&p.id===c.id?' on':''}" data-action="psel" data-id="${E(p.id)}" aria-pressed="${!!(c&&p.id===c.id)}">${E(p.name||'Sem nome')}</button>`).join('')}<button type="button" class="pchip" data-action="padd">+ Novo pet</button></div>${c?`<p><b>${E(c.name||'Sem nome')}</b> ${E([c.species,c.breed].filter(Boolean).join(' · '))}${c.birth?' · nasc. '+dbr(c.birth):''}</p><div class="btns">${AB('pinfo',{},'Editar')} ${AB('pdel',{id:c.id},'Excluir pet')}</div>`:''}</div>`;
+};
+const imgShrink=(f,cb,err)=>{const img=new Image(),fr=new FileReader();fr.onerror=err;fr.onload=()=>{img.onerror=err;img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};img.src=fr.result};fr.readAsDataURL(f)};
+ACTIONS.plogAdd=()=>{
+  const c=PET.cur(STORE.get());if(!c){UI.toast('Cadastre um pet primeiro');return}
+  UI.modal('Novo registro — '+(c.name||'pet'),UI.form([['title','O que aconteceu? (ex.: ferida na pata)','text'],['date','Data','date'],['kind','Tipo','select',[['ferida','Ferida / machucado'],['foto','Foto de como está'],['outro','Observação']]],['note','Observação','text',{required:false}]])+'<div class="field"><label for="plFile">Foto (tirar agora ou escolher da galeria)</label><input id="plFile" type="file" accept="image/*"></div>',o=>{
+    const v=UI.read(o),f=o.querySelector('#plFile').files[0];
+    const save=(data,close)=>{
+      const id=UTIL.uid(),t=UTIL.nowISO(),it={id,createdAt:t,updatedAt:t,petId:c.id,date:v.date||UTIL.today(),kind:v.kind||'foto',title:v.title,note:v.note||''};if(data)it.data=data;
+      STORE.set(s=>{PET.ensure(s);s.pet.logs=s.pet.logs||[];s.pet.logs.push(it)});
+      if(!STORE.flush()){STORE.set(s=>{s.pet.logs=s.pet.logs.filter(x=>x.id!==id)});UI.toast('Sem espaço para salvar a foto. Exclua fotos antigas ou faça backup.')}else UI.toast('Registro salvo');
+      if(close)UI.close();ROUTER.render();
+    };
+    if(!f){save('',false);return}
+    imgShrink(f,d=>save(d,true),()=>UI.toast('Não consegui ler a imagem'));
+    return false;
+  });
+};
 const pcare=st=>[...st.pet.vaccines,...st.pet.appointments].filter(x=>x.date);
+const PLOG=st=>{
+  const A=sortBy(PET.mine(st,st.pet.logs||[]),x=>x.date||'',1),K={ferida:'Ferida',foto:'Foto',outro:'Observação'};
+  return box('Registros e fotos do pet',A.length?`<div class="ph-grid">${A.map(p=>`<figure>${p.data?`<img src="${E(p.data)}" alt="Foto do pet em ${dbr(p.date)}">`:''}<figcaption>${dbr(p.date)} ${UI.badge(K[p.kind]||'Registro',p.kind==='ferida'?'warn':'')}<br><b>${E(p.title||'')}</b>${p.note?'<br>'+E(p.note):''}</figcaption><div class="row-btns" style="margin:0"><button type="button" class="ghost sm" data-action="cedit" data-k="plog" data-id="${E(p.id)}">Editar</button><button type="button" class="ghost sm" data-action="cdel" data-k="plog" data-id="${E(p.id)}">Excluir</button></div></figure>`).join('')}</div>`:UI.empty('Nenhum registro ainda. Registre uma ferida ou tire uma foto de como seu pet está.',addBtn('plog','Novo registro')),'plog','Novo registro');
+};
 RICH.pet=RP('pet',['Vacinas','Consultas','Peso','Gastos'],[
- st=>{const i=st.pet.info;return box('Meu pet',`<p><b>${E(i.name||'Sem nome')}</b> ${E([i.species,i.breed].filter(Boolean).join(' · '))}${i.birth?' · nasc. '+dbr(i.birth):''}</p>${AB('pinfo',{},'Editar')}`)+TAB('Vacinas','pvac',sortBy(st.pet.vaccines,v=>v.date||''),v=>{const n=v.date?dd(v.date):null;return RW('pvac',v,E(v.title),`próxima dose ${dbr(v.date)} ${n==null?'':n<0?UI.badge('Atrasada','bad'):n<=15?UI.badge(cdn(n),'warn'):''}`)},'Nova vacina')},
- st=>TAB('Consultas','papp',sortBy(st.pet.appointments,a=>a.date||'',1),a=>RW('papp',a,E(a.title),E([dbr(a.date),a.vet].filter(Boolean).join(' · '))),'Nova consulta'),
- st=>{const A=sortBy(st.pet.weights.filter(w=>w.kg),w=>w.date||'');return box('Evolução do peso',SVGL(A.slice(-12).map(w=>({l:dbr(w.date),v:+w.kg}))))+TAB('Registros de peso','pw',[...A].reverse(),w=>RW('pw',w,E(String(w.kg).replace('.',',')+' kg'),dbr(w.date)),'Registrar peso')},
- st=>{const mo=ym(),A=st.pet.expenses;return UI.stats([{label:'Gastos do mês',value:UTIL.brl(sumR(A.filter(x=>tdate(x).startsWith(mo)),x=>x.cents||0))},{label:'Total',value:UTIL.brl(sumR(A,x=>x.cents||0))}])+TAB('Gastos','pexp',sortBy(A,tdate,1),x=>RW('pexp',x,E(x.title),`${UTIL.brl(x.cents)} · ${dbr(tdate(x))}`),'Novo gasto')}
+ st=>TAB('Vacinas','pvac',sortBy(PET.mine(st,st.pet.vaccines),v=>v.date||''),v=>{const n=v.date?dd(v.date):null;return RW('pvac',v,E(v.title),`próxima dose ${dbr(v.date)} ${n==null?'':n<0?UI.badge('Atrasada','bad'):n<=15?UI.badge(cdn(n),'warn'):''}`)},'Nova vacina'),
+ st=>TAB('Consultas','papp',sortBy(PET.mine(st,st.pet.appointments),a=>a.date||'',1),a=>RW('papp',a,E(a.title),E([dbr(a.date),a.vet].filter(Boolean).join(' · '))),'Nova consulta'),
+ st=>{const A=sortBy(PET.mine(st,st.pet.weights).filter(w=>w.kg),w=>w.date||'');return box('Evolução do peso',SVGL(A.slice(-12).map(w=>({l:dbr(w.date),v:+w.kg}))))+TAB('Registros de peso','pw',[...A].reverse(),w=>RW('pw',w,E(String(w.kg).replace('.',',')+' kg'),dbr(w.date)),'Registrar peso')},
+ st=>{const mo=ym(),A=PET.mine(st,st.pet.expenses);return UI.stats([{label:'Gastos do mês',value:UTIL.brl(sumR(A.filter(x=>tdate(x).startsWith(mo)),x=>x.cents||0))},{label:'Total',value:UTIL.brl(sumR(A,x=>x.cents||0))}])+TAB('Gastos','pexp',sortBy(A,tdate,1),x=>RW('pexp',x,E(x.title),`${UTIL.brl(x.cents)} · ${dbr(tdate(x))}`),'Novo gasto')}
 ],i=>addBtn(['pvac','papp','pw','pexp'][i],['Nova vacina','Nova consulta','Registrar peso','Novo gasto'][i]));
-sm('pet',st=>{const nx=sortBy(pcare(st).filter(x=>x.date>=T0()),x=>x.date)[0],w=sortBy(st.pet.weights.filter(x=>x.kg),x=>x.date||'',1)[0];return[{label:'Próximo cuidado',value:nx?dbr(nx.date):'—'},{label:'Peso',value:w?fmt1(+w.kg)+' kg':'—'},{label:'Medicamentos',value:String((st.pet.meds||[]).length)},{label:'Consultas futuras',value:String(cnt(st.pet.appointments,a=>a.date>=T0()))},{label:'Gastos do mês',value:UTIL.brl(sumR(st.pet.expenses.filter(x=>tdate(x).startsWith(ym())),x=>x.cents||0))}]});
-HK('pet',{alerts:(st,h)=>pcare(st).filter(x=>dd(x.date)<=15&&(x.date>=h||st.pet.vaccines.includes(x))).map(x=>({level:dd(x.date)<0?'danger':'warn',text:`Pet ${cdn(dd(x.date))}: ${x.title}`,route:'#/m/pet'})),daily:(st,d)=>pcare(st).filter(x=>x.date===d).map(x=>({time:'',title:x.title,meta:'Pet'}))});
+sm('pet',st=>{const C=PET.mine(st,pcare(st)),W=PET.mine(st,st.pet.weights),nx=sortBy(C.filter(x=>x.date>=T0()),x=>x.date)[0],w=sortBy(W.filter(x=>x.kg),x=>x.date||'',1)[0];return[{label:'Próximo cuidado',value:nx?dbr(nx.date):'—'},{label:'Peso',value:w?fmt1(+w.kg)+' kg':'—'},{label:'Medicamentos',value:String(PET.mine(st,st.pet.meds||[]).length)},{label:'Consultas futuras',value:String(cnt(PET.mine(st,st.pet.appointments),a=>a.date>=T0()))},{label:'Gastos do mês',value:UTIL.brl(sumR(PET.mine(st,st.pet.expenses).filter(x=>tdate(x).startsWith(ym())),x=>x.cents||0))}]});
+HK('pet',{alerts:(st,h)=>pcare(st).filter(x=>dd(x.date)<=15&&(x.date>=h||st.pet.vaccines.includes(x))).map(x=>({level:dd(x.date)<0?'danger':'warn',text:`${(PET.list(st).length>1&&PET.name(st,x))||'Pet'} ${cdn(dd(x.date))}: ${x.title}`,route:'#/m/pet'})),daily:(st,d)=>pcare(st).filter(x=>x.date===d).map(x=>({time:'',title:x.title,meta:(PET.list(st).length>1&&PET.name(st,x))||'Pet'}))});
 
 /* ===== FOCO ===== */
 ACTIONS.fostart=()=>{const o=UI.modal('Nova sessão de foco',UI.form([['title','No que vai focar?','text'],['min','Minutos','number'],['disc','Disciplina (opcional)','text']]),o=>{const v=UI.read(o),m=Math.max(1,Math.round(UTIL.num(v.min))||25);STORE.set(s=>{s.focus.run={start:Date.now(),min:m,title:v.title,disc:v.disc||''}});ROUTER.render()},'Iniciar');o.querySelector('[name=min]').value='25';o.validate()};
@@ -1579,7 +1737,7 @@ rotina:['Nova tarefa|Data, hora e repetição|cadd|task','Novo hábito|Marque to
 finance:['Novo lançamento|Receita ou despesa|cadd|tx','Conta a vencer|Boleto ou fatura|cadd|bill','Orçamento|Limite por categoria|cadd|budget','Investimento|Carteira|cadd|invest','Dívida|Parcelas|cadd|debt','Wishlist|Lista de desejos|cadd|wish'],
 saude:['Registrar peso|Atualiza IMC e meta de água|cadd|weight','Água +300 ml|Somar ao dia|water||300','Água personalizada|Informe os ml|wcustom','Meta de água|Ajustar a meta diária|wgoalset','Sono|Horas e qualidade|cadd|sleep','Medicamento|Dose e horários|cadd|med','Medida corporal|Cintura, braço…|cadd|measure','Consulta ou exame|Log médico|cadd|mlog','Altura (IMC)|Definir altura|hprof'],
 goals:['Nova meta|Alvo, prazo e ritmo|cadd|goal','Novo projeto|Acompanhe o andamento|cadd|proj','Desafio|Marque dia a dia|cadd|chal','Gratidão de hoje|Um registro por dia|grat','Roda da vida|Nota de 0 a 10|wheel','Carta ao futuro|Abre na data|cadd|letter'],
-treino:['Novo treino|Template por dia|cadd|tpl','Registrar exercício|Séries, reps e carga|cadd|sess','Calculadora 1RM|Estimativa de Epley|rm1','Descanso|Cronômetro entre séries|rest'],
+treino:['Gerar treino|Iniciante a avançado|cadd|wgen','Registrar exercício|Séries, reps e carga|cadd|sess','Calculadora 1RM|Estimativa de Epley|rm1','Descanso|Cronômetro entre séries|rest'],
 dieta:['Nova refeição|Calorias e proteína|cadd|meal','Buscar alimento|Open Food Facts|food','Nova receita|Ingredientes e preparo|cadd|recipe','Lista de compras|Novo item|cadd|shop','Jejum|Protocolos 12 a 18 h|faststart','Metas diárias|Calorias e proteína|dgoal'],
 leitura:['Novo livro|Título e páginas|cadd|book','Meta anual|Livros no ano|rgoal'],
 estudos:['Nova disciplina|Com professor|cadd|subj','Nova prova|Data e peso|cadd|exam','Sessão de estudo|Minutos estudados|cadd|ssn'],
@@ -1588,7 +1746,7 @@ casa:['Tarefa da casa|Com repetição|cadd|htask','Novo item|Cômodo e valor|cad
 beleza:['Nova rotina|Manhã, noite ou semanal|cadd|brt','Novo produto|Data de abertura e validade|cadd|bprod','Novo lembrete|Horário diário|cadd|brem'],
 viagens:['Nova viagem|Destino e orçamento|cadd|trip','Checklist|Itens e bagagem|cadd|tchk','Gasto da viagem|Pode virar despesa|cadd|tsp'],
 relacionamentos:['Nova pessoa|Aniversário e ideias|cadd|person','Lembrete|Falar com alguém|cadd|prem'],
-pet:['Meu pet|Nome e espécie|pinfo','Nova vacina|Próxima dose|cadd|pvac','Nova consulta|Veterinário|cadd|papp','Peso do pet|Histórico|cadd|pw','Gasto do pet|Vira gráfico mensal|cadd|pexp'],
+pet:['Novo pet|Cadastrar outro pet|padd','Registro do pet|Ferida ou foto|cadd|plog','Nova vacina|Próxima dose|cadd|pvac','Nova consulta|Veterinário|cadd|papp','Peso do pet|Histórico|cadd|pw','Gasto do pet|Vira gráfico mensal|cadd|pexp'],
 foco:['Novo Pomodoro|Foco e pausa configuráveis|pomo','Iniciar foco|Cronômetro com início salvo|fostart','Pausa do Pomodoro|Usa o tempo configurado|forest','Configurar Pomodoro|Minutos de foco e pausa|pomoset','Respiração guiada|Ciclo 4-4-4-4|breathe','Registrar sessão|Lançar à mão|cadd|fsess'],
 detox:['Novo desafio|Dias sem…|cadd|dchal','Organizei algo|Itens descartados|cadd|ditem','Limpeza digital|Área e prazo|cadd|dtask']};
 const qaBtn=s=>{const [l,h,a,k,x]=s.split('|');return `<button type="button" class="card module" data-action="${a}"${k?` data-k="${k}"`:''}${x?` data-ml="${x}"`:''}><span class="module-icon">${ico('plus')}</span><strong>${E(l)}</strong><small>${E(h)}</small></button>`};
@@ -1795,7 +1953,12 @@ EXT('relacionamentos',['Pessoas','Datas próximas'],['Presentes','Lembretes'],[
  st=>TAB('Ideias de presente','gift',L0(st.peopleGifts),x=>RW('gift',x,E(x.title),E([x.idea,x.price?UTIL.brl(UTIL.toCents(x.price)):''].filter(Boolean).join(' · '))||'&nbsp;'),'Nova ideia'),
  st=>TAB('Lembretes','prem',sortBy(L0(st.peopleReminders),x=>x.date||'9'),x=>RW('prem',x,E(x.title),E(x.date?UTIL.dateBR(x.date):'')||'&nbsp;'),'Novo lembrete')]);
 EXT('pet',['Vacinas','Consultas','Peso','Gastos'],['Medicamentos'],[
- st=>TAB('Medicamentos do pet','pmed',L0(st.pet.meds),x=>RW('pmed',x,E(x.title),E([x.dose,x.times].filter(Boolean).join(' · '))||'&nbsp;'),'Novo medicamento')]);
+ st=>TAB('Medicamentos do pet','pmed',L0(PET.mine(st,st.pet.meds)),x=>RW('pmed',x,E(x.title),E([x.dose,x.times].filter(Boolean).join(' · '))||'&nbsp;'),'Novo medicamento')]);
+EXT('pet',['Vacinas','Consultas','Peso','Gastos','Medicamentos'],['Registros'],[PLOG]);
+{const r1=RICH.pet;RICH.pet=(r,st)=>{
+  if(!PET.cur(st)){const m=MOD('pet');return gate([E(m.category),`${ico(m.icon)} ${E(m.name)}`,E(m.desc)])+UI.empty('Cadastre seu primeiro pet para controlar vacinas, consultas, peso, gastos e fotos.',`<button type="button" class="primary" data-action="padd">${ico('plus')} Cadastrar pet</button>`)}
+  return r1(r,st).replace('<div class="tabs" role="tablist">',PETBAR(st)+'<div class="tabs" role="tablist">');
+}}
 Object.keys(RICH).forEach(id=>{const r0=RICH[id];RICH[id]=(r,st)=>r0(r,st).replace('<div class="tabs" role="tablist">',qa(id)+'<div class="tabs" role="tablist">')});
 
 ACTIONS.undo=d=>{const fn=UI._undo.get(d.undoId);if(fn)fn()};
@@ -1989,7 +2152,7 @@ const QUICK_ADD = {
   rotina: [['task', 'Tarefa'], ['habit', 'Hábito'], ['event', 'Compromisso']],
   goals: [['goal', 'Meta'], ['proj', 'Projeto'], ['chal', 'Desafio']],
   saude: [['weight', 'Registrar peso'], ['sleep', 'Sono'], ['med', 'Medicamento']],
-  treino: [['sess', 'Registrar exercício'], ['tpl', 'Novo treino']],
+  treino: [['sess', 'Registrar exercício'], ['wex', 'Adicionar ao plano do dia'], ['wgen', 'Gerar treino']],
   dieta: [['meal', 'Refeição'], ['food', 'Alimento'], ['shop', 'Item da lista de compras']],
   leitura: [['book', 'Novo livro']],
   estudos: [['ssn', 'Sessão de estudo'], ['subj', 'Disciplina'], ['exam', 'Prova']],
@@ -2000,7 +2163,7 @@ const QUICK_ADD = {
   relacionamentos: [['person', 'Pessoa'], ['prem', 'Lembrete']],
   detox: [['dchal', 'Desafio'], ['ditem', 'Organizei algo'], ['dtask', 'Limpeza digital']],
   casa: [['htask', 'Tarefa da casa'], ['hitem', 'Item'], ['warr', 'Garantia']],
-  pet: [['pvac', 'Vacina'], ['papp', 'Consulta'], ['pexp', 'Gasto']]
+  pet: [['pvac', 'Vacina'], ['papp', 'Consulta'], ['pexp', 'Gasto'], ['plog', 'Registro / foto']]
 };
 let GAME_NEW = null;
 
@@ -2134,10 +2297,10 @@ function bootApp() {
 /* ============ NOVO LAYOUT (etapa 1): Início + menu inferior ============ */
 PAGES.dashboard=function(r,st){
   const T=UTIL.today(),hr=new Date().getHours(),g=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite',nome=st.profile.name;
-  const fin=SUMMARY.finance(st),G=st.goals.goals.find(x=>x.main)||st.goals.goals[0],pct=G?gp(G):null;
+  const fin=SUMMARY.finance(st),G=ACT(st.goals.goals).find(x=>x.main)||ACT(st.goals.goals)[0],pct=G?gp(G):null;
   const pend=MODULES.flatMap(m=>m.daily(st,T)).filter(x=>!x.done).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
   const ag=pend.filter(x=>x.time).slice(0,3),tk=pend.filter(x=>!x.time).slice(0,3);
-  const hs=st.routine.habits,hd=(st.routine.habitLog[T]||[]).length,ls=lastSleep(st),mood=(st.routine.journal[T]||{}).mood;
+  const hs=ACT(st.routine.habits),hd=hs.filter(h=>(st.routine.habitLog[T]||[]).includes(h.id)).length,ls=lastSleep(st),mood=(st.routine.journal[T]||{}).mood;
   const dt=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
   const li=a=>a.length?a.map(x=>`<div class="li">${E([x.time,x.title].filter(Boolean).join(' '))}</div>`).join(''):'<div class="sm2">Nada por aqui</div>';
   const mk=(t,ic,body,to,lbl)=>`<article class="hc"><h3>${ico(ic)} ${t}</h3>${body}<button type="button" class="more" data-action="go" data-to="${to}">${lbl}</button></article>`;
@@ -2216,7 +2379,7 @@ const LO3=(()=>{
   PAGES.plano=function(r,st){const n=pendN(st);
     return head('Meu plano',n+(n===1?' pendência hoje':' pendências hoje'))+`<div class="hgrid">${wide(ico('clock'),'Meu Dia','Agenda e pendências de hoje','data-action="go" data-to="#/dia"')}</div>`+`<div class="hsec">Organize sua vida</div>`+mods(HUB.plano.ids,st);};
 
-  PAGES.tracker=function(r,st){const T=UTIL.today(),ml=st.health.waterLog[T]||0,g=wgoal(st),fin=SUMMARY.finance(st),hs=st.routine.habits,hd=(st.routine.habitLog[T]||[]).length,ls=lastSleep(st);
+  PAGES.tracker=function(r,st){const T=UTIL.today(),ml=st.health.waterLog[T]||0,g=wgoal(st),fin=SUMMARY.finance(st),hs=ACT(st.routine.habits),hd=hs.filter(h=>(st.routine.habitLog[T]||[]).includes(h.id)).length,ls=lastSleep(st);
     const quick=`<div class="hc" style="margin-bottom:16px"><h3>${ico('heart')} Registro rápido</h3><div class="sm2">Água hoje: <b>${ml} / ${g} ml</b></div>${UI.progress(Math.min(100,Math.round(100*ml/g)),'Água')}<div class="hq">${[200,300,500].map(n=>`<button type="button" class="secondary sm" data-action="water" data-ml="${n}">+${n} ml</button>`).join('')}<button type="button" class="secondary sm" data-action="jour">Diário e humor</button><button type="button" class="secondary sm" data-action="go" data-to="#/m/saude/3">Registrar sono${ls?' ('+E(String(ls.hours).replace('.',','))+'h)':''}</button></div></div>`;
     return head('Tracker','Saldo '+fin[0].value)+quick+`<div class="hsec">Acompanhe</div><div class="hgrid">${wide(ico('leaf'),'Hábitos',hd+' de '+hs.length+' concluídos hoje','data-action="go" data-to="#/m/rotina/3"')}</div>`+mods(HUB.tracker.ids,st);};
 
@@ -2391,7 +2554,7 @@ const LO3=(()=>{
     run.pts.push(p);updateLive()}
   function onErr(e){if(!run)return;
     if(e&&e.code===1){const env=gpsEnv();persist();stopAll();run=null;idle();
-      UI.toast(env&&env.k==='http'?'O GPS só funciona em https ou localhost. Veja as dicas na tela da Corrida.':env&&env.k==='file'?'Localização bloqueada. Abrindo direto do arquivo, alguns navegadores negam o GPS. Veja as dicas na tela da Corrida.':'Localização negada. Permita o acesso à localização no navegador e tente de novo.');return}
+      UI.toast(env&&env.k==='http'?'O GPS só funciona em https ou localhost.':env&&env.k==='file'?'Localização bloqueada. Abrindo direto do arquivo, alguns navegadores negam o GPS.':'Localização negada. Permita o acesso à localização no navegador e tente de novo.');return}
     run.gps='none';gpsChip()}
   function stopAll(){if(run){if(run.watch!=null)navigator.geolocation.clearWatch(run.watch);clearInterval(run.tick)}unwake();window.removeEventListener('beforeunload',warn)}
 
@@ -2403,14 +2566,8 @@ const LO3=(()=>{
     if(window.isSecureContext===false)return{k:'http',h:'GPS indisponível neste endereço',t:'O navegador só libera a localização em páginas https ou localhost, e este endereço não é nenhum dos dois.'};
     if(location.protocol==='file:')return{k:'file',h:'O GPS pode não funcionar aqui',t:'Você abriu o Life OS direto do arquivo. Alguns navegadores, principalmente no celular, bloqueiam o GPS assim.'};
     return null};
-  const envHtml=env=>env?`<div class="rwarn" role="note"><strong>${env.h}</strong><span>${env.t} Veja como resolver no fim da tela.</span></div>`:'';
-  const helpHtml=env=>`<details class="rhelp"${env?' open':''}><summary>${env?'Como fazer o GPS funcionar':'Dicas de GPS e hospedagem'}</summary>
-    <p>A localização só é liberada quando a página abre por <b>https</b> (ou localhost). Para usar no celular, hospede o arquivo:</p>
-    <ol><li><b>Netlify (mais rápido):</b> renomeie o arquivo para <code>index.html</code>, coloque numa pasta e arraste a pasta em <code>app.netlify.com/drop</code>. Você recebe um endereço https.</li>
-    <li><b>GitHub Pages:</b> crie um repositório, envie o <code>index.html</code>, abra Settings &gt; Pages e publique a branch principal.</li></ol>
-    <p><b>Atenção:</b> os dados ficam guardados no navegador de cada endereço, então o endereço novo começa vazio e pode pedir uma conta nova. Antes de mudar, exporte o backup em Dados e importe lá.</p>
-    <p>Se o GPS falhar com a página já em https, confira a permissão de localização do site, se o GPS do aparelho está ligado, e corra em local aberto.</p></details>`;
-  const blockHttp=()=>{const e=gpsEnv();if(e&&e.k==='http'){UI.toast('GPS indisponível: abra o Life OS por https ou localhost. Veja as dicas na tela da Corrida.');return true}return false};
+  const envHtml=env=>env?`<div class="rwarn" role="note"><strong>${env.h}</strong><span>${env.t}</span></div>`:'';
+  const blockHttp=()=>{const e=gpsEnv();if(e&&e.k==='http'){UI.toast('GPS indisponível: abra o Life OS por https ou localhost.');return true}return false};
   function idle(){
     const L=runs().slice(0,8),S=loadSaved();
     const rec=!S?'':S.state==='done'
@@ -2419,7 +2576,7 @@ const LO3=(()=>{
     shell('Corrida',`${rec}${envHtml(gpsEnv())}${mapBox('<div class="rmap-empty">Toque em Iniciar e comece a correr.<br><small>O traçado aparece aqui em tempo real.</small></div>')}
       <button type="button" class="primary rstart" data-r="start">Iniciar corrida</button>
       <p class="rhint">Mantenha a tela ligada e permita o acesso à localização. Distância, ritmo por km e calorias são calculados pelo GPS.</p>
-      ${L.length?`<div class="hsec">Corridas anteriores</div><div class="rlist">${L.map(r=>`<button type="button" class="hm hwide" data-r="open" data-id="${E(r.id)}"><span class="hmi">${ico('run')}</span><strong>${E(UTIL.dateBR(r.date))}</strong><small>${fKm(r.dist)} km · ${fT(r.sec)} · ${fP(r.sec/(r.dist/1000))}/km</small></button>`).join('')}</div>`:''}${helpHtml(gpsEnv())}`)}
+      ${L.length?`<div class="hsec">Corridas anteriores</div><div class="rlist">${L.map(r=>`<button type="button" class="hm hwide" data-r="open" data-id="${E(r.id)}"><span class="hmi">${ico('run')}</span><strong>${E(UTIL.dateBR(r.date))}</strong><small>${fKm(r.dist)} km · ${fT(r.sec)} · ${fP(r.sec/(r.dist/1000))}/km</small></button>`).join('')}</div>`:''}`)}
   const stat=(id,l,v,u)=>`<div class="rs"><small>${l}</small><b><span id="${id}">${v}</span>${u?`<i>${u}</i>`:''}</b></div>`;
   function live(){
     lm={tiles:new Map(),need:new Set()};
@@ -3026,6 +3183,7 @@ const SYNC = {
   serialize(st) { // o que vai para a nuvem: sem base64, sem flag deste aparelho
     const o = JSON.parse(JSON.stringify(st));
     if (o.profile) { delete o.profile.loggedOut; delete o.profile.photo; }
+    if (o.pet && Array.isArray(o.pet.logs)) o.pet.logs = o.pet.logs.map(l => { const { data, ...r } = l; return r; });
     if (o.health && Array.isArray(o.health.photos)) o.health.photos = o.health.photos.filter(p => p && p.path).map(p => { delete p.data; return p; });
     return o;
   },
@@ -3063,198 +3221,4 @@ const SYNC = {
         }
         if (prim(l) && prim(r)) { const bs = new Set(Array.isArray(b) ? b : []), ls = new Set(l), rs = new Set(r); return [...new Set([...r, ...l])].filter(v => !(bs.has(v) && (!ls.has(v) || !rs.has(v)))); }
       }
-      return pref === 'r' ? r : l;
-    };
-    return m(B || undefined, L, R, 'l');
-  },
-  weigh(st) { // quantos registros há (para decidir se um lado "tem dados")
-    let n = 0; const FREE = new Set(['journal', 'reviews', 'habitLog', 'waterLog', 'medLog', 'gratitude', 'records', 'log', 'wheel']);
-    const walk = (v, k) => {
-      if (Array.isArray(v)) { if (k !== 'favorites' && k !== 'migratedFrom') n += v.length; return; }
-      if (v && typeof v === 'object') { if (FREE.has(k)) { n += Object.keys(v).length; return; } Object.keys(v).forEach(kk => { if (kk !== 'legacy' && kk !== 'profile') walk(v[kk], kk); }); return; }
-      if (k === 'xp' && v > 0) n++;
-    };
-    walk(st || {}, ''); return n;
-  },
-  download(obj, name) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch {} },
-  ask(title, html, buttons) {
-    return new Promise(res => {
-      const d = document.createElement('div'); d.className = 'lo-login'; d.style.zIndex = 100005; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
-      d.innerHTML = '<div class="lo-box"><h2>' + E(title) + '</h2>' + html + '<div class="sync-ch">' + buttons.map(b => '<button type="button" class="' + (b.cls || 'secondary') + '" data-k="' + b.k + '">' + E(b.t) + '</button>').join('') + '</div></div>';
-      d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.remove(); res(b.dataset.k); } });
-      document.body.appendChild(d); const f = d.querySelector('button'); if (f) f.focus();
-    });
-  },
-  refreshUI() { try { applyTheme(); applyProfile(); } catch {} if (!document.querySelector('.lo-ov')) ROUTER.render(); },
-  useRemote(remote) {
-    STORE.applyRemote(remote.state); SYNC.setBase(remote.state);
-    SYNC.setMeta({ userId: CLOUD.uid(), rev: remote.rev, dirty: false, lastOk: Date.now() }); SYNC.ready = true; SYNC.set('synced'); SYNC.refreshUI();
-  },
-  useLocal(remote) {
-    SYNC.setBase(remote ? remote.state : null); SYNC.setMeta({ userId: CLOUD.uid(), rev: remote ? remote.rev : 0, dirty: true }); SYNC.ready = true; SYNC.set('pending'); SYNC.push();
-  },
-  /* primeiro login neste aparelho: decide entre dados locais e da nuvem (com backup antes) */
-  async firstLink(remote) {
-    const local = STORE.get(), lw = SYNC.weigh(local), rw = remote ? SYNC.weigh(remote.state) : 0;
-    if (!lw && !rw) return remote ? SYNC.useRemote(remote) : SYNC.useLocal(null);
-    if (!lw) return SYNC.useRemote(remote);
-    if (!rw) {
-      const k = await SYNC.ask('Enviar os dados deste aparelho?', '<p>Sua conta está vazia na nuvem, mas este aparelho já tem dados (' + lw + ' registros). Posso enviá-los agora para você usar em qualquer aparelho.</p>', [{ k: 'send', t: 'Enviar os dados deste aparelho', cls: 'primary' }, { k: 'later', t: 'Agora não', cls: 'ghost' }]);
-      return k === 'send' ? SYNC.useLocal(remote) : SYNC.set('paused', 'Toque aqui para enviar quando quiser.');
-    }
-    SYNC.download(local, 'lifeos-backup-antes-da-nuvem-' + UTIL.today() + '.json'); // backup automático antes de escolher
-    const when = remote.updated_at ? new Date(remote.updated_at).toLocaleString('pt-BR') : '—';
-    const k = await SYNC.ask('Há dados neste aparelho e na nuvem', '<p>Baixei uma cópia dos dados deste aparelho como backup. Escolha qual manter; o outro lado será substituído.</p><p class="sm2">Neste aparelho: ' + lw + ' registros · Na nuvem: ' + rw + ' registros (atualizado em ' + E(when) + ')</p>', [{ k: 'local', t: 'Manter os deste aparelho', cls: 'primary' }, { k: 'cloud', t: 'Manter os da nuvem', cls: 'secondary' }, { k: 'later', t: 'Decidir depois', cls: 'ghost' }]);
-    if (k === 'local') { try { localStorage.setItem('lifeos-cloud-prev', JSON.stringify(remote.state)); } catch { SYNC.download(remote.state, 'lifeos-backup-nuvem-' + UTIL.today() + '.json'); } return SYNC.useLocal(remote); }
-    if (k === 'cloud') return SYNC.useRemote(remote);
-    SYNC.set('paused', 'Toque aqui para escolher quando quiser.');
-  },
-  async start() {
-    if (!CLOUD.configured() || !CLOUD.hasSession()) return;
-    SYNC.ready = false; SYNC.set('syncing'); SYNC.listen();
-    try {
-      const m = SYNC.meta(), mine = m.userId === CLOUD.uid();
-      if (!navigator.onLine) { if (mine) { SYNC.ready = true; SYNC.set(m.dirty ? 'offline' : 'synced'); } else SYNC.set('offline', 'Abra com internet na primeira vez.'); return; }
-      const remote = await CLOUD.getState();
-      if (!mine) return await SYNC.firstLink(remote);
-      SYNC.ready = true;
-      if (!remote) { SYNC.setMeta({ rev: 0, dirty: true }); return SYNC.push(); }
-      if (m.dirty) return SYNC.push();
-      return SYNC.pull();
-    } catch (e) { SYNC.fail(e); }
-  },
-  async push() {
-    if (!SYNC.ready || SYNC.busy) return; clearTimeout(SYNC.timer);
-    if (!navigator.onLine) return SYNC.set('offline');
-    SYNC.busy = true; SYNC.set('syncing');
-    try {
-      let rev = SYNC.meta().rev || 0, merged = 0;
-      for (let i = 0; i < 4; i++) {
-        const photosOk = await PHOTOS.uploadPending(), payload = SYNC.serialize(STORE.get()), snap = JSON.stringify(payload);
-        if (rev && photosOk && snap === JSON.stringify(SYNC.base()) && !PHOTOS.pending(STORE.get())) { SYNC.setMeta({ dirty: false, lastOk: Date.now() }); SYNC.retry = 0; SYNC.set('synced'); return; } // nada mudou: não grava
-        const r = await CLOUD.putState(payload, rev);
-        if (r.ok) {
-          const prev = SYNC.base(); SYNC.setBase(payload);
-          const still = JSON.stringify(SYNC.serialize(STORE.get())) !== snap || !photosOk || PHOTOS.pending(STORE.get());
-          SYNC.setMeta({ rev: r.rev, dirty: still, userId: CLOUD.uid(), lastOk: Date.now() });
-          PHOTOS.cleanup(prev, payload); SYNC.shownErr = false;
-          if (merged) { UI.toast('Dados de outro aparelho foram mesclados com os deste.'); SYNC.refreshUI(); }
-          if (still) { SYNC.set('pending'); SYNC.timer = setTimeout(SYNC.push, photosOk ? 1500 : Math.min(60000, 5000 * 2 ** Math.min(SYNC.retry++, 4))); }
-          else { SYNC.retry = 0; SYNC.set('synced'); }
-          return;
-        }
-        const remote = await CLOUD.getState();
-        if (!remote) { rev = 0; continue; }
-        STORE.applyRemote(SYNC.merge(SYNC.base(), STORE.get(), remote.state)); rev = remote.rev; SYNC.setMeta({ rev, dirty: true }); merged++;
-      }
-      throw new Error('Conflito repetido');
-    } catch (e) { SYNC.fail(e); } finally { SYNC.busy = false; }
-  },
-  async pull() {
-    if (!SYNC.ready || SYNC.busy || SYNC.pulling) return;
-    if (SYNC.meta().dirty) return SYNC.push();
-    if (!navigator.onLine) return SYNC.set('offline');
-    SYNC.pulling = true;
-    try {
-      const m = SYNC.meta(), rev = await CLOUD.getRev();
-      if (rev > (m.rev || 0)) {
-        const full = await CLOUD.getState();
-        if (full && !STORE.hasPending() && !SYNC.meta().dirty) { STORE.applyRemote(full.state); SYNC.setBase(full.state); SYNC.setMeta({ rev: full.rev, dirty: false, lastOk: Date.now() }); SYNC.refreshUI(); UI.toast('Dados atualizados de outro aparelho'); }
-        else if (full) { SYNC.pulling = false; return SYNC.push(); }
-      } else SYNC.setMeta({ lastOk: Date.now() });
-      SYNC.set('synced'); SYNC.shownErr = false;
-    } catch (e) { SYNC.fail(e); } finally { SYNC.pulling = false; }
-  },
-  fail(e) {
-    if (e && e.auth) { SYNC.ready = false; SYNC.set('error', 'Sessão expirada. Entre de novo.'); CLOUD.saveSess(null); UI.toast('Sua sessão expirou. Entre de novo: os dados deste aparelho continuam guardados.'); showLogin('login'); return; }
-    if ((e && e.offline) || !navigator.onLine) { SYNC.set('offline'); SYNC.later(); return; }
-    const msg = e && (e.status === 404 || e.code === 'PGRST205') ? 'Tabela user_state não encontrada: rode o SQL de configuração no Supabase.' : e && e.status === 403 ? 'Sem permissão (confira o RLS no Supabase).' : 'Tentaremos de novo em instantes.';
-    SYNC.set('error', msg); if (!SYNC.shownErr) { SYNC.shownErr = true; UI.toast('Não consegui sincronizar. ' + msg); } SYNC.later();
-  },
-  later() { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => (SYNC.ready ? SYNC.push() : SYNC.start()), Math.min(120000, 5000 * 2 ** Math.min(SYNC.retry++, 5))); },
-  listen() {
-    if (SYNC.bound) return; SYNC.bound = true;
-    addEventListener('online', () => { if (SYNC.ready) (SYNC.meta().dirty ? SYNC.push() : SYNC.pull()); else if (CLOUD.hasSession()) SYNC.start(); });
-    addEventListener('offline', () => { if (SYNC.ready) SYNC.set('offline'); });
-    document.addEventListener('visibilitychange', () => { if (!SYNC.ready) return; if (document.visibilityState === 'visible') SYNC.pull(); else if (SYNC.meta().dirty) SYNC.push(); });
-    setInterval(() => { if (document.visibilityState === 'visible' && SYNC.ready && !SYNC.busy) SYNC.pull(); }, 60000);
-  }
-};
-
-/* ============ TELA DE LOGIN (modo nuvem) ============ */
-function lgBodyCloud(mode) {
-  const f = (id, label, type, ac, ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}"${type === 'email' ? ' inputmode="email" autocapitalize="off" spellcheck="false"' : ''}></div>`;
-  const pw = (id, label, ac, ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><span class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}"><button type="button" class="lg-eye" data-lg="eye" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></div>`;
-  const msgs = '<p class="lg-info" role="status" hidden></p><p class="lg-err" role="alert" hidden></p>';
-  if (mode === 'forgot') return `<p class="lg-msg">Digite o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p><form id="lgForm" novalidate>${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${msgs}<button type="submit" class="primary">Enviar link de recuperação</button></form><button type="button" class="lg-link" data-lg="back">Voltar ao login</button>`;
-  if (mode === 'create') return `<form id="lgForm" novalidate>${f('lgName', 'Seu nome', 'text', 'name')}${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${pw('lgPw', 'Senha', 'new-password', 'Mínimo de 8 caracteres')}${pw('lgPw2', 'Confirmar senha', 'new-password')}<label class="lg-ck"><input type="checkbox" id="lgPriv"> <span>Li e aceito a <button type="button" class="lg-link" data-lg="priv">Política de Privacidade</button></span></label>${msgs}<button type="submit" class="primary">Criar conta e entrar</button></form><button type="button" class="lg-link" data-lg="back">Já tenho conta</button><small>Seus dados ficam na sua conta e sincronizam entre seus aparelhos.</small>`;
-  return `<form id="lgForm" novalidate>${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${pw('lgPw', 'Senha', 'current-password')}${msgs}<button type="submit" class="primary">Entrar</button></form><button type="button" class="lg-link" data-lg="forgot">Esqueci minha senha</button> <button type="button" class="lg-link" data-lg="create">Criar conta</button><small>Seus dados ficam na sua conta e sincronizam entre seus aparelhos.</small>`;
-}
-
-/* ============ AÇÕES ============ */
-{
-  const _enter = ACTIONS.enter, _logout = ACTIONS.logout, _profile = ACTIONS.profile, _pwsave = ACTIONS.pwsave;
-  ACTIONS.enter = function () { return CLOUD.configured() ? CLOUD.enter() : _enter.apply(this, arguments); };
-  ACTIONS.logout = async function () {
-    if (!CLOUD.configured()) return _logout.apply(this, arguments);
-    UI.close();
-    if (SYNC.ready && SYNC.meta().dirty) { UI.toast('Enviando alterações pendentes…'); await SYNC.push(); }
-    if (SYNC.meta().dirty && !confirm('Há alterações deste aparelho que ainda não foram enviadas para a nuvem. Se sair agora, elas serão perdidas. Sair mesmo assim?')) return;
-    await CLOUD.signOut(); CLOUD.wipeLocal(); location.reload(); // limpa o cache local: outra pessoa não vê seus dados neste aparelho
-  };
-  ACTIONS.profile = function () {
-    _profile.apply(this, arguments); if (!CLOUD.configured()) return;
-    const b = document.querySelector('.lo-ov [data-action=logout]'), p = b && b.closest('p');
-    if (p) p.insertAdjacentHTML('afterend', '<p class="sm2">Conta: ' + E(CLOUD.email()) + '</p><p><button type="button" class="secondary" data-action="syncinfo">Sincronização</button> <button type="button" class="secondary" data-action="privacy">Privacidade</button> <button type="button" class="secondary" data-action="delaccount">Excluir conta e dados</button></p>');
-  };
-  ACTIONS.pwsave = async function () {
-    if (!CLOUD.configured()) return _pwsave.apply(this, arguments);
-    const f = document.getElementById('pwForm'); if (!f || f.dataset.busy) return;
-    const v = id => f.querySelector(id).value, err = f.querySelector('#pwErr'), btn = f.querySelector('button[type=submit]');
-    const fail = (m, id) => { err.textContent = m; err.hidden = false; err.style.animation = 'none'; void err.offsetWidth; err.style.animation = ''; const i = id && f.querySelector(id); if (i) i.focus(); };
-    err.hidden = true; const old = v('#pwOld'), nw = v('#pwNew');
-    if (!old) return fail('Digite a senha atual.', '#pwOld');
-    if (nw.length < 8) return fail('A nova senha precisa ter pelo menos 8 caracteres.', '#pwNew');
-    if (nw !== v('#pwNew2')) return fail('As senhas novas não conferem.', '#pwNew2');
-    if (nw === old) return fail('A nova senha precisa ser diferente da atual.', '#pwNew');
-    f.dataset.busy = '1'; const label = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando…';
-    const free = () => { delete f.dataset.busy; btn.disabled = false; btn.textContent = label; };
-    try {
-      try { await CLOUD.signIn(CLOUD.email(), old); } catch (e) { free(); return e.offline ? fail('Sem conexão com a internet.') : fail('A senha atual está incorreta.', '#pwOld'); }
-      await CLOUD.setPassword(nw); UI.close(); UI.toast('Senha alterada');
-    } catch (e) { free(); fail(e.shown ? e.message : e.offline ? 'Sem conexão com a internet.' : 'Algo deu errado. Tente de novo.'); }
-  };
-}
-ACTIONS.syncinfo = () => {
-  const m = SYNC.meta(), l = SYNC.LBL[SYNC.status] || ['—'];
-  UI.modal('Sincronização', `<p><b>${E(l[0])}</b>${SYNC.msg ? ' — ' + E(SYNC.msg) : ''}</p><p class="sm2">${m.lastOk ? 'Última sincronização: ' + E(new Date(m.lastOk).toLocaleString('pt-BR')) : 'Ainda não sincronizou neste aparelho.'}${m.dirty ? '<br>Há alterações neste aparelho esperando para serem enviadas.' : ''}</p><p class="sm2">Os dados ficam guardados neste aparelho e são enviados à nuvem quando há internet. As fotos ficam em um armazenamento privado da sua conta.</p><p><button type="button" class="primary" data-action="syncnow">Sincronizar agora</button></p>`);
-};
-ACTIONS.syncnow = () => {
-  UI.close();
-  if (!CLOUD.hasSession()) return showLogin('login');
-  if (!SYNC.ready) return SYNC.start();
-  return SYNC.meta().dirty ? SYNC.push() : SYNC.pull();
-};
-ACTIONS.privacy = () => {
-  const c = SUPABASE.contactEmail ? E(SUPABASE.contactEmail) : 'o e-mail de contato do responsável pelo app';
-  UI.modal('Política de Privacidade', `<div class="lo-priv"><p><b>O que o Life OS guarda.</b> E-mail e nome da conta, e tudo o que você registra no app: tarefas, hábitos, finanças, dados de saúde (peso, sono, medicamentos, medidas, exames), metas, treinos, dieta, corridas com trajeto de GPS e fotos (evolução e perfil). Parte disso é dado pessoal sensível (saúde) e é tratada com o seu consentimento, dado ao criar a conta.</p><p><b>Para que usamos.</b> Somente para o app funcionar para você e sincronizar entre seus aparelhos. Não vendemos nem compartilhamos seus dados e não há anúncios.</p><p><b>Onde ficam.</b> No Supabase (servidores de banco de dados e armazenamento, que podem estar fora do Brasil) e em cache neste aparelho. Cada conta só acessa os próprios dados (regras de acesso por usuário), e as fotos ficam em pasta privada.</p><p><b>Seus direitos (LGPD, art. 18).</b> Acessar e levar seus dados: Dados e backup → Exportar. Corrigir: edite no app. Apagar tudo (dados, fotos e conta): Perfil → Excluir conta e dados. Revogar o consentimento: excluir a conta.</p><p><b>Por quanto tempo.</b> Até você excluir a conta.</p><p><b>Contato.</b> Dúvidas ou pedidos sobre seus dados: ${c}.</p></div>`);
-};
-ACTIONS.delaccount = () => {
-  UI.modal('Excluir conta e dados', '<p>Isto apaga da nuvem seus dados, suas fotos e a sua conta de login, e também os dados deste aparelho. <b>Não dá para desfazer.</b> Se quiser guardar uma cópia, exporte um backup antes (Dados e backup).</p><div class="lo-form"><div class="field"><label for="f-del">Digite EXCLUIR para confirmar</label><input id="f-del" name="del" autocomplete="off"></div></div>', o => {
-    if (o.querySelector('[name=del]').value.trim() !== 'EXCLUIR') { UI.toast('Digite EXCLUIR (em maiúsculas) para confirmar'); return false; }
-    UI.toast('Excluindo…');
-    CLOUD.deleteAccount().then(() => { location.reload(); }).catch(e => UI.toast(e.offline ? 'Sem conexão: não consegui excluir. Tente de novo com internet.' : 'Não consegui excluir a conta. Tente de novo.'));
-  }, 'Excluir tudo');
-};
-{ const _r = ROUTER.render; ROUTER.render = function () { _r.apply(this, arguments); try { PHOTOS.hydrate(); } catch {} }; }
-
-/* ============ PWA: instalar e abrir offline (precisa de sw.js e manifest ao lado do index.html) ============ */
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
-if (!CLOUD.keyOk() && SUPABASE.anonKey) { try { console.error('Life OS: a chave em SUPABASE.anonKey é secreta (service_role). Use só a chave pública (anon/publishable).'); } catch {} }
-
-
-if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.getElementById) boot();
-
-</script>
-</body>
-</html>
+      return pref === 'r' ? r : 
