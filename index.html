@@ -80,6 +80,12 @@ button.is-loading{position:relative;color:transparent!important;pointer-events:n
 .lo-more{margin-top:12px}.lo-more>summary{cursor:pointer;color:var(--accent-text,var(--accent));font-weight:600;padding:8px 2px;min-height:44px;display:flex;align-items:center}.lo-more[open]>summary{margin-bottom:8px}
 .wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}.wday{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:1px solid var(--line);background:var(--panel);border-radius:12px;color:var(--text);cursor:pointer;position:relative;font:inherit}.wday small{color:var(--muted);font-size:11px}.wday.on{background:var(--accent);border-color:var(--accent);color:#fff}.wday.on small{color:#ffffffcc}.wday .wtoday{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--good)}
 .pets{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.pchip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font:inherit}.pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pp-av{width:112px;height:112px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:44px;font-weight:700;color:#fff;border:3px solid transparent;transition:transform .15s,border-color .15s;flex:none}.pp-av img{width:100%;height:100%;object-fit:cover;display:block}.pp-av .ic{width:44%;height:44%}
+.ppick{min-height:62vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;padding:24px 8px}.ppick h2{margin:0;font-size:clamp(24px,5vw,34px);font-weight:600}.ppick-row{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;max-width:760px}
+.pp{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:12px;width:124px;color:var(--muted);font:inherit;font-size:15px}.pp:hover,.pp:focus-visible{color:var(--text)}.pp:hover .pp-av,.pp:focus-visible .pp-av{transform:scale(1.07);border-color:var(--text)}.pp:focus-visible{outline:none}
+.pp-new .pp-av{background:transparent;border:2px dashed var(--line);color:var(--muted)}.pp-new:hover .pp-av,.pp-new:focus-visible .pp-av{border-color:var(--text);color:var(--text)}
+.pp-lg{width:84px;height:84px;font-size:34px}.pp-edit{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.pet-head{position:relative}.pet-corner{position:absolute;top:-6px;right:0;width:46px;height:46px;padding:0;border-radius:50%;background:none;border:0}.pet-corner .pp-av{width:46px;height:46px;font-size:19px;border-width:2px}.pet-corner:hover .pp-av,.pet-corner:focus-visible .pp-av{border-color:var(--accent)}
 </style>
 <!-- Fonte: Inter (Google Fonts) com fallback para a pilha do sistema offline -->
 <style>
@@ -1644,19 +1650,32 @@ const PET={
 };
 CR.plog={p:'pet.logs',n:'registro do pet',f:[['title','O que aconteceu? (ex.: ferida na pata)','text'],['date','Data','date'],['kind','Tipo','select',[['ferida','Ferida / machucado'],['foto','Foto de como está'],['outro','Observação']]],['note','Observação','text']]};
 ['pvac','papp','pw','pexp','pmed','plog'].forEach(k=>{const c=CR[k],p0=c.post;c.post=x=>{if(p0)p0(x);if(!x.petId)x.petId=PET.curId()}});
+const PCOL=['#2563eb','#0f766e','#dc2626','#d97706','#16a34a','#7c3aed'];
+let PETPICKED=false;
+const PAV=(p,i,x='')=>`<span class="pp-av ${x}"${p.photo?'':` style="background:${PCOL[(i||0)%PCOL.length]}"`}>${p.photo?`<img src="${E(p.photo)}" alt="">`:E((p.name||'?').slice(0,1).toUpperCase())}</span>`;
+const imgSquare=(f,cb,err)=>{const img=new Image(),fr=new FileReader();fr.onerror=err;fr.onload=()=>{img.onerror=err;img.onload=()=>{const z=Math.min(img.width,img.height),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(img,(img.width-z)/2,(img.height-z)/2,z,z,0,0,320,320);cb(c.toDataURL('image/jpeg',.8))};img.src=fr.result};fr.readAsDataURL(f)};
+window.addEventListener('hashchange',()=>{if(!/^#\/m\/pet(\/|$)/.test(location.hash))PETPICKED=false});
 const petModal=id=>{
-  const st=STORE.get(),old=id&&PET.list(st).find(p=>p.id===id);
-  const o=UI.modal(old?'Editar pet':'Novo pet',UI.form([['name','Nome','text'],['species','Espécie (cão, gato…)','text',{required:false}],['breed','Raça','text',{required:false}],['birth','Nascimento','date0']]),o=>{
+  const st=STORE.get(),old=id&&PET.list(st).find(p=>p.id===id);let PH;
+  const photoField='<div class="field"><label for="ppFile">Foto do pet</label><div class="pp-edit"><span id="ppPrev" class="pp-av pp-lg"></span><input id="ppFile" type="file" accept="image/*"></div><button type="button" class="ghost sm" id="ppRm" hidden>Remover foto</button></div>';
+  const o=UI.modal(old?'Editar pet':'Novo pet',UI.form([['name','Nome','text'],['species','Espécie (cão, gato…)','text',{required:false}],['breed','Raça','text',{required:false}],['birth','Nascimento','date0']])+photoField,o=>{
     const v=UI.read(o);let nid=id;
-    STORE.set(s=>{PET.ensure(s);if(old){const p=s.pet.pets.find(q=>q.id===id);if(p)Object.assign(p,v)}else{nid=UTIL.uid();s.pet.pets.push({id:nid,createdAt:UTIL.nowISO(),...v})}s.pet.cur=nid});
-    ROUTER.render();UI.toast(old?'Salvo':'Pet cadastrado');
+    STORE.set(s=>{PET.ensure(s);if(old){const p=s.pet.pets.find(q=>q.id===id);if(p){Object.assign(p,v);if(PH!==undefined){if(PH)p.photo=PH;else delete p.photo}}}else{nid=UTIL.uid();const it={id:nid,createdAt:UTIL.nowISO(),...v};if(PH)it.photo=PH;s.pet.pets.push(it)}s.pet.cur=nid});
+    if(!old)PETPICKED=false;
+    if(!STORE.flush()&&PH){UI.toast('Sem espaço para salvar a foto. Faça backup e exclua fotos antigas.')}else UI.toast(old?'Salvo':'Pet cadastrado');
+    ROUTER.render();
   });
   if(old)['name','species','breed','birth'].forEach(k=>{const i=o.querySelector('[name='+k+']');if(i)i.value=old[k]||''});
-  o.validate();
+  const prev=o.querySelector('#ppPrev'),rm=o.querySelector('#ppRm');
+  const draw=()=>{const src=PH!==undefined?PH:(old&&old.photo)||'';prev.style.background=src?'':'var(--line)';prev.innerHTML=src?`<img src="${E(src)}" alt="">`:ico('paw');rm.hidden=!src};
+  o.querySelector('#ppFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;imgSquare(f,d=>{PH=d;draw()},()=>UI.toast('Não consegui ler a imagem'))});
+  rm.addEventListener('click',()=>{PH='';o.querySelector('#ppFile').value='';draw()});
+  draw();o.validate();
 };
 ACTIONS.pinfo=()=>{const c=PET.cur(STORE.get());petModal(c?c.id:null)};
 ACTIONS.padd=()=>petModal(null);
-ACTIONS.psel=d=>{STORE.set(s=>{s.pet.cur=d.id});ROUTER.render()};
+ACTIONS.psel=d=>{STORE.set(s=>{s.pet.cur=d.id});PETPICKED=true;ROUTER.render();window.scrollTo(0,0)};
+ACTIONS.ppick=()=>{PETPICKED=false;ROUTER.render();window.scrollTo(0,0)};
 ACTIONS.pdel=d=>{
   const st=STORE.get(),p=PET.list(st).find(x=>x.id===d.id);if(!p)return;
   UI.confirm('Excluir '+(p.name||'este pet')+' e todos os registros dele (vacinas, consultas, peso, gastos e fotos)?',()=>{
@@ -1667,8 +1686,12 @@ ACTIONS.pdel=d=>{
   });
 };
 const PETBAR=st=>{
-  const L=PET.list(st),c=PET.cur(st);
-  return `<div class="card"><div class="pets" role="group" aria-label="Meus pets">${L.map(p=>`<button type="button" class="pchip${c&&p.id===c.id?' on':''}" data-action="psel" data-id="${E(p.id)}" aria-pressed="${!!(c&&p.id===c.id)}">${E(p.name||'Sem nome')}</button>`).join('')}<button type="button" class="pchip" data-action="padd">+ Novo pet</button></div>${c?`<p><b>${E(c.name||'Sem nome')}</b> ${E([c.species,c.breed].filter(Boolean).join(' · '))}${c.birth?' · nasc. '+dbr(c.birth):''}</p><div class="btns">${AB('pinfo',{},'Editar')} ${AB('pdel',{id:c.id},'Excluir pet')}</div>`:''}</div>`;
+  const c=PET.cur(st);
+  return `<div class="card">${c?`<p><b>${E(c.name||'Sem nome')}</b> ${E([c.species,c.breed].filter(Boolean).join(' · '))}${c.birth?' · nasc. '+dbr(c.birth):''}</p><div class="btns">${AB('ppick',{},'Trocar pet')} ${AB('pinfo',{},'Editar')} ${AB('pdel',{id:c.id},'Excluir pet')}</div>`:''}</div>`;
+};
+const PETPICK=st=>{
+  const L=PET.list(st);
+  return `<div class="ppick"><h2>Qual pet?</h2><div class="ppick-row" role="group" aria-label="Meus pets">${L.map((p,i)=>`<button type="button" class="pp" data-action="psel" data-id="${E(p.id)}">${PAV(p,i)}<span>${E(p.name||'Sem nome')}</span></button>`).join('')}<button type="button" class="pp pp-new" data-action="padd" aria-label="Cadastrar novo pet"><span class="pp-av">${ico('plus')}</span><span>Novo pet</span></button></div></div>`;
 };
 const imgShrink=(f,cb,err)=>{const img=new Image(),fr=new FileReader();fr.onerror=err;fr.onload=()=>{img.onerror=err;img.onload=()=>{const k=Math.min(1,900/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};img.src=fr.result};fr.readAsDataURL(f)};
 ACTIONS.plogAdd=()=>{
@@ -1957,7 +1980,9 @@ EXT('pet',['Vacinas','Consultas','Peso','Gastos'],['Medicamentos'],[
 EXT('pet',['Vacinas','Consultas','Peso','Gastos','Medicamentos'],['Registros'],[PLOG]);
 {const r1=RICH.pet;RICH.pet=(r,st)=>{
   if(!PET.cur(st)){const m=MOD('pet');return gate([E(m.category),`${ico(m.icon)} ${E(m.name)}`,E(m.desc)])+UI.empty('Cadastre seu primeiro pet para controlar vacinas, consultas, peso, gastos e fotos.',`<button type="button" class="primary" data-action="padd">${ico('plus')} Cadastrar pet</button>`)}
-  return r1(r,st).replace('<div class="tabs" role="tablist">',PETBAR(st)+'<div class="tabs" role="tablist">');
+  if(!PETPICKED)return PETPICK(st);
+  const c=PET.cur(st),ci=Math.max(0,PET.list(st).findIndex(p=>p.id===c.id));
+  return r1(r,st).replace('<div class="page-head">','<div class="page-head pet-head"><button type="button" class="pet-corner" data-action="ppick" aria-label="Trocar de pet (atual: '+E(c.name||'pet')+')" title="Trocar de pet">'+PAV(c,ci)+'</button>').replace('<div class="tabs" role="tablist">',PETBAR(st)+'<div class="tabs" role="tablist">');
 }}
 Object.keys(RICH).forEach(id=>{const r0=RICH[id];RICH[id]=(r,st)=>r0(r,st).replace('<div class="tabs" role="tablist">',qa(id)+'<div class="tabs" role="tablist">')});
 
@@ -3221,4 +3246,198 @@ const SYNC = {
         }
         if (prim(l) && prim(r)) { const bs = new Set(Array.isArray(b) ? b : []), ls = new Set(l), rs = new Set(r); return [...new Set([...r, ...l])].filter(v => !(bs.has(v) && (!ls.has(v) || !rs.has(v)))); }
       }
-      return pref === 'r' ? r : 
+      return pref === 'r' ? r : l;
+    };
+    return m(B || undefined, L, R, 'l');
+  },
+  weigh(st) { // quantos registros há (para decidir se um lado "tem dados")
+    let n = 0; const FREE = new Set(['journal', 'reviews', 'habitLog', 'waterLog', 'medLog', 'gratitude', 'records', 'log', 'wheel']);
+    const walk = (v, k) => {
+      if (Array.isArray(v)) { if (k !== 'favorites' && k !== 'migratedFrom') n += v.length; return; }
+      if (v && typeof v === 'object') { if (FREE.has(k)) { n += Object.keys(v).length; return; } Object.keys(v).forEach(kk => { if (kk !== 'legacy' && kk !== 'profile') walk(v[kk], kk); }); return; }
+      if (k === 'xp' && v > 0) n++;
+    };
+    walk(st || {}, ''); return n;
+  },
+  download(obj, name) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch {} },
+  ask(title, html, buttons) {
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'lo-login'; d.style.zIndex = 100005; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+      d.innerHTML = '<div class="lo-box"><h2>' + E(title) + '</h2>' + html + '<div class="sync-ch">' + buttons.map(b => '<button type="button" class="' + (b.cls || 'secondary') + '" data-k="' + b.k + '">' + E(b.t) + '</button>').join('') + '</div></div>';
+      d.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { d.remove(); res(b.dataset.k); } });
+      document.body.appendChild(d); const f = d.querySelector('button'); if (f) f.focus();
+    });
+  },
+  refreshUI() { try { applyTheme(); applyProfile(); } catch {} if (!document.querySelector('.lo-ov')) ROUTER.render(); },
+  useRemote(remote) {
+    STORE.applyRemote(remote.state); SYNC.setBase(remote.state);
+    SYNC.setMeta({ userId: CLOUD.uid(), rev: remote.rev, dirty: false, lastOk: Date.now() }); SYNC.ready = true; SYNC.set('synced'); SYNC.refreshUI();
+  },
+  useLocal(remote) {
+    SYNC.setBase(remote ? remote.state : null); SYNC.setMeta({ userId: CLOUD.uid(), rev: remote ? remote.rev : 0, dirty: true }); SYNC.ready = true; SYNC.set('pending'); SYNC.push();
+  },
+  /* primeiro login neste aparelho: decide entre dados locais e da nuvem (com backup antes) */
+  async firstLink(remote) {
+    const local = STORE.get(), lw = SYNC.weigh(local), rw = remote ? SYNC.weigh(remote.state) : 0;
+    if (!lw && !rw) return remote ? SYNC.useRemote(remote) : SYNC.useLocal(null);
+    if (!lw) return SYNC.useRemote(remote);
+    if (!rw) {
+      const k = await SYNC.ask('Enviar os dados deste aparelho?', '<p>Sua conta está vazia na nuvem, mas este aparelho já tem dados (' + lw + ' registros). Posso enviá-los agora para você usar em qualquer aparelho.</p>', [{ k: 'send', t: 'Enviar os dados deste aparelho', cls: 'primary' }, { k: 'later', t: 'Agora não', cls: 'ghost' }]);
+      return k === 'send' ? SYNC.useLocal(remote) : SYNC.set('paused', 'Toque aqui para enviar quando quiser.');
+    }
+    SYNC.download(local, 'lifeos-backup-antes-da-nuvem-' + UTIL.today() + '.json'); // backup automático antes de escolher
+    const when = remote.updated_at ? new Date(remote.updated_at).toLocaleString('pt-BR') : '—';
+    const k = await SYNC.ask('Há dados neste aparelho e na nuvem', '<p>Baixei uma cópia dos dados deste aparelho como backup. Escolha qual manter; o outro lado será substituído.</p><p class="sm2">Neste aparelho: ' + lw + ' registros · Na nuvem: ' + rw + ' registros (atualizado em ' + E(when) + ')</p>', [{ k: 'local', t: 'Manter os deste aparelho', cls: 'primary' }, { k: 'cloud', t: 'Manter os da nuvem', cls: 'secondary' }, { k: 'later', t: 'Decidir depois', cls: 'ghost' }]);
+    if (k === 'local') { try { localStorage.setItem('lifeos-cloud-prev', JSON.stringify(remote.state)); } catch { SYNC.download(remote.state, 'lifeos-backup-nuvem-' + UTIL.today() + '.json'); } return SYNC.useLocal(remote); }
+    if (k === 'cloud') return SYNC.useRemote(remote);
+    SYNC.set('paused', 'Toque aqui para escolher quando quiser.');
+  },
+  async start() {
+    if (!CLOUD.configured() || !CLOUD.hasSession()) return;
+    SYNC.ready = false; SYNC.set('syncing'); SYNC.listen();
+    try {
+      const m = SYNC.meta(), mine = m.userId === CLOUD.uid();
+      if (!navigator.onLine) { if (mine) { SYNC.ready = true; SYNC.set(m.dirty ? 'offline' : 'synced'); } else SYNC.set('offline', 'Abra com internet na primeira vez.'); return; }
+      const remote = await CLOUD.getState();
+      if (!mine) return await SYNC.firstLink(remote);
+      SYNC.ready = true;
+      if (!remote) { SYNC.setMeta({ rev: 0, dirty: true }); return SYNC.push(); }
+      if (m.dirty) return SYNC.push();
+      return SYNC.pull();
+    } catch (e) { SYNC.fail(e); }
+  },
+  async push() {
+    if (!SYNC.ready || SYNC.busy) return; clearTimeout(SYNC.timer);
+    if (!navigator.onLine) return SYNC.set('offline');
+    SYNC.busy = true; SYNC.set('syncing');
+    try {
+      let rev = SYNC.meta().rev || 0, merged = 0;
+      for (let i = 0; i < 4; i++) {
+        const photosOk = await PHOTOS.uploadPending(), payload = SYNC.serialize(STORE.get()), snap = JSON.stringify(payload);
+        if (rev && photosOk && snap === JSON.stringify(SYNC.base()) && !PHOTOS.pending(STORE.get())) { SYNC.setMeta({ dirty: false, lastOk: Date.now() }); SYNC.retry = 0; SYNC.set('synced'); return; } // nada mudou: não grava
+        const r = await CLOUD.putState(payload, rev);
+        if (r.ok) {
+          const prev = SYNC.base(); SYNC.setBase(payload);
+          const still = JSON.stringify(SYNC.serialize(STORE.get())) !== snap || !photosOk || PHOTOS.pending(STORE.get());
+          SYNC.setMeta({ rev: r.rev, dirty: still, userId: CLOUD.uid(), lastOk: Date.now() });
+          PHOTOS.cleanup(prev, payload); SYNC.shownErr = false;
+          if (merged) { UI.toast('Dados de outro aparelho foram mesclados com os deste.'); SYNC.refreshUI(); }
+          if (still) { SYNC.set('pending'); SYNC.timer = setTimeout(SYNC.push, photosOk ? 1500 : Math.min(60000, 5000 * 2 ** Math.min(SYNC.retry++, 4))); }
+          else { SYNC.retry = 0; SYNC.set('synced'); }
+          return;
+        }
+        const remote = await CLOUD.getState();
+        if (!remote) { rev = 0; continue; }
+        STORE.applyRemote(SYNC.merge(SYNC.base(), STORE.get(), remote.state)); rev = remote.rev; SYNC.setMeta({ rev, dirty: true }); merged++;
+      }
+      throw new Error('Conflito repetido');
+    } catch (e) { SYNC.fail(e); } finally { SYNC.busy = false; }
+  },
+  async pull() {
+    if (!SYNC.ready || SYNC.busy || SYNC.pulling) return;
+    if (SYNC.meta().dirty) return SYNC.push();
+    if (!navigator.onLine) return SYNC.set('offline');
+    SYNC.pulling = true;
+    try {
+      const m = SYNC.meta(), rev = await CLOUD.getRev();
+      if (rev > (m.rev || 0)) {
+        const full = await CLOUD.getState();
+        if (full && !STORE.hasPending() && !SYNC.meta().dirty) { STORE.applyRemote(full.state); SYNC.setBase(full.state); SYNC.setMeta({ rev: full.rev, dirty: false, lastOk: Date.now() }); SYNC.refreshUI(); UI.toast('Dados atualizados de outro aparelho'); }
+        else if (full) { SYNC.pulling = false; return SYNC.push(); }
+      } else SYNC.setMeta({ lastOk: Date.now() });
+      SYNC.set('synced'); SYNC.shownErr = false;
+    } catch (e) { SYNC.fail(e); } finally { SYNC.pulling = false; }
+  },
+  fail(e) {
+    if (e && e.auth) { SYNC.ready = false; SYNC.set('error', 'Sessão expirada. Entre de novo.'); CLOUD.saveSess(null); UI.toast('Sua sessão expirou. Entre de novo: os dados deste aparelho continuam guardados.'); showLogin('login'); return; }
+    if ((e && e.offline) || !navigator.onLine) { SYNC.set('offline'); SYNC.later(); return; }
+    const msg = e && (e.status === 404 || e.code === 'PGRST205') ? 'Tabela user_state não encontrada: rode o SQL de configuração no Supabase.' : e && e.status === 403 ? 'Sem permissão (confira o RLS no Supabase).' : 'Tentaremos de novo em instantes.';
+    SYNC.set('error', msg); if (!SYNC.shownErr) { SYNC.shownErr = true; UI.toast('Não consegui sincronizar. ' + msg); } SYNC.later();
+  },
+  later() { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => (SYNC.ready ? SYNC.push() : SYNC.start()), Math.min(120000, 5000 * 2 ** Math.min(SYNC.retry++, 5))); },
+  listen() {
+    if (SYNC.bound) return; SYNC.bound = true;
+    addEventListener('online', () => { if (SYNC.ready) (SYNC.meta().dirty ? SYNC.push() : SYNC.pull()); else if (CLOUD.hasSession()) SYNC.start(); });
+    addEventListener('offline', () => { if (SYNC.ready) SYNC.set('offline'); });
+    document.addEventListener('visibilitychange', () => { if (!SYNC.ready) return; if (document.visibilityState === 'visible') SYNC.pull(); else if (SYNC.meta().dirty) SYNC.push(); });
+    setInterval(() => { if (document.visibilityState === 'visible' && SYNC.ready && !SYNC.busy) SYNC.pull(); }, 60000);
+  }
+};
+
+/* ============ TELA DE LOGIN (modo nuvem) ============ */
+function lgBodyCloud(mode) {
+  const f = (id, label, type, ac, ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" placeholder="${ph}"${type === 'email' ? ' inputmode="email" autocapitalize="off" spellcheck="false"' : ''}></div>`;
+  const pw = (id, label, ac, ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><span class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}"><button type="button" class="lg-eye" data-lg="eye" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></div>`;
+  const msgs = '<p class="lg-info" role="status" hidden></p><p class="lg-err" role="alert" hidden></p>';
+  if (mode === 'forgot') return `<p class="lg-msg">Digite o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p><form id="lgForm" novalidate>${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${msgs}<button type="submit" class="primary">Enviar link de recuperação</button></form><button type="button" class="lg-link" data-lg="back">Voltar ao login</button>`;
+  if (mode === 'create') return `<form id="lgForm" novalidate>${f('lgName', 'Seu nome', 'text', 'name')}${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${pw('lgPw', 'Senha', 'new-password', 'Mínimo de 8 caracteres')}${pw('lgPw2', 'Confirmar senha', 'new-password')}<label class="lg-ck"><input type="checkbox" id="lgPriv"> <span>Li e aceito a <button type="button" class="lg-link" data-lg="priv">Política de Privacidade</button></span></label>${msgs}<button type="submit" class="primary">Criar conta e entrar</button></form><button type="button" class="lg-link" data-lg="back">Já tenho conta</button><small>Seus dados ficam na sua conta e sincronizam entre seus aparelhos.</small>`;
+  return `<form id="lgForm" novalidate>${f('lgEmail', 'E-mail', 'email', 'username', 'voce@email.com')}${pw('lgPw', 'Senha', 'current-password')}${msgs}<button type="submit" class="primary">Entrar</button></form><button type="button" class="lg-link" data-lg="forgot">Esqueci minha senha</button> <button type="button" class="lg-link" data-lg="create">Criar conta</button><small>Seus dados ficam na sua conta e sincronizam entre seus aparelhos.</small>`;
+}
+
+/* ============ AÇÕES ============ */
+{
+  const _enter = ACTIONS.enter, _logout = ACTIONS.logout, _profile = ACTIONS.profile, _pwsave = ACTIONS.pwsave;
+  ACTIONS.enter = function () { return CLOUD.configured() ? CLOUD.enter() : _enter.apply(this, arguments); };
+  ACTIONS.logout = async function () {
+    if (!CLOUD.configured()) return _logout.apply(this, arguments);
+    UI.close();
+    if (SYNC.ready && SYNC.meta().dirty) { UI.toast('Enviando alterações pendentes…'); await SYNC.push(); }
+    if (SYNC.meta().dirty && !confirm('Há alterações deste aparelho que ainda não foram enviadas para a nuvem. Se sair agora, elas serão perdidas. Sair mesmo assim?')) return;
+    await CLOUD.signOut(); CLOUD.wipeLocal(); location.reload(); // limpa o cache local: outra pessoa não vê seus dados neste aparelho
+  };
+  ACTIONS.profile = function () {
+    _profile.apply(this, arguments); if (!CLOUD.configured()) return;
+    const b = document.querySelector('.lo-ov [data-action=logout]'), p = b && b.closest('p');
+    if (p) p.insertAdjacentHTML('afterend', '<p class="sm2">Conta: ' + E(CLOUD.email()) + '</p><p><button type="button" class="secondary" data-action="syncinfo">Sincronização</button> <button type="button" class="secondary" data-action="privacy">Privacidade</button> <button type="button" class="secondary" data-action="delaccount">Excluir conta e dados</button></p>');
+  };
+  ACTIONS.pwsave = async function () {
+    if (!CLOUD.configured()) return _pwsave.apply(this, arguments);
+    const f = document.getElementById('pwForm'); if (!f || f.dataset.busy) return;
+    const v = id => f.querySelector(id).value, err = f.querySelector('#pwErr'), btn = f.querySelector('button[type=submit]');
+    const fail = (m, id) => { err.textContent = m; err.hidden = false; err.style.animation = 'none'; void err.offsetWidth; err.style.animation = ''; const i = id && f.querySelector(id); if (i) i.focus(); };
+    err.hidden = true; const old = v('#pwOld'), nw = v('#pwNew');
+    if (!old) return fail('Digite a senha atual.', '#pwOld');
+    if (nw.length < 8) return fail('A nova senha precisa ter pelo menos 8 caracteres.', '#pwNew');
+    if (nw !== v('#pwNew2')) return fail('As senhas novas não conferem.', '#pwNew2');
+    if (nw === old) return fail('A nova senha precisa ser diferente da atual.', '#pwNew');
+    f.dataset.busy = '1'; const label = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando…';
+    const free = () => { delete f.dataset.busy; btn.disabled = false; btn.textContent = label; };
+    try {
+      try { await CLOUD.signIn(CLOUD.email(), old); } catch (e) { free(); return e.offline ? fail('Sem conexão com a internet.') : fail('A senha atual está incorreta.', '#pwOld'); }
+      await CLOUD.setPassword(nw); UI.close(); UI.toast('Senha alterada');
+    } catch (e) { free(); fail(e.shown ? e.message : e.offline ? 'Sem conexão com a internet.' : 'Algo deu errado. Tente de novo.'); }
+  };
+}
+ACTIONS.syncinfo = () => {
+  const m = SYNC.meta(), l = SYNC.LBL[SYNC.status] || ['—'];
+  UI.modal('Sincronização', `<p><b>${E(l[0])}</b>${SYNC.msg ? ' — ' + E(SYNC.msg) : ''}</p><p class="sm2">${m.lastOk ? 'Última sincronização: ' + E(new Date(m.lastOk).toLocaleString('pt-BR')) : 'Ainda não sincronizou neste aparelho.'}${m.dirty ? '<br>Há alterações neste aparelho esperando para serem enviadas.' : ''}</p><p class="sm2">Os dados ficam guardados neste aparelho e são enviados à nuvem quando há internet. As fotos ficam em um armazenamento privado da sua conta.</p><p><button type="button" class="primary" data-action="syncnow">Sincronizar agora</button></p>`);
+};
+ACTIONS.syncnow = () => {
+  UI.close();
+  if (!CLOUD.hasSession()) return showLogin('login');
+  if (!SYNC.ready) return SYNC.start();
+  return SYNC.meta().dirty ? SYNC.push() : SYNC.pull();
+};
+ACTIONS.privacy = () => {
+  const c = SUPABASE.contactEmail ? E(SUPABASE.contactEmail) : 'o e-mail de contato do responsável pelo app';
+  UI.modal('Política de Privacidade', `<div class="lo-priv"><p><b>O que o Life OS guarda.</b> E-mail e nome da conta, e tudo o que você registra no app: tarefas, hábitos, finanças, dados de saúde (peso, sono, medicamentos, medidas, exames), metas, treinos, dieta, corridas com trajeto de GPS e fotos (evolução e perfil). Parte disso é dado pessoal sensível (saúde) e é tratada com o seu consentimento, dado ao criar a conta.</p><p><b>Para que usamos.</b> Somente para o app funcionar para você e sincronizar entre seus aparelhos. Não vendemos nem compartilhamos seus dados e não há anúncios.</p><p><b>Onde ficam.</b> No Supabase (servidores de banco de dados e armazenamento, que podem estar fora do Brasil) e em cache neste aparelho. Cada conta só acessa os próprios dados (regras de acesso por usuário), e as fotos ficam em pasta privada.</p><p><b>Seus direitos (LGPD, art. 18).</b> Acessar e levar seus dados: Dados e backup → Exportar. Corrigir: edite no app. Apagar tudo (dados, fotos e conta): Perfil → Excluir conta e dados. Revogar o consentimento: excluir a conta.</p><p><b>Por quanto tempo.</b> Até você excluir a conta.</p><p><b>Contato.</b> Dúvidas ou pedidos sobre seus dados: ${c}.</p></div>`);
+};
+ACTIONS.delaccount = () => {
+  UI.modal('Excluir conta e dados', '<p>Isto apaga da nuvem seus dados, suas fotos e a sua conta de login, e também os dados deste aparelho. <b>Não dá para desfazer.</b> Se quiser guardar uma cópia, exporte um backup antes (Dados e backup).</p><div class="lo-form"><div class="field"><label for="f-del">Digite EXCLUIR para confirmar</label><input id="f-del" name="del" autocomplete="off"></div></div>', o => {
+    if (o.querySelector('[name=del]').value.trim() !== 'EXCLUIR') { UI.toast('Digite EXCLUIR (em maiúsculas) para confirmar'); return false; }
+    UI.toast('Excluindo…');
+    CLOUD.deleteAccount().then(() => { location.reload(); }).catch(e => UI.toast(e.offline ? 'Sem conexão: não consegui excluir. Tente de novo com internet.' : 'Não consegui excluir a conta. Tente de novo.'));
+  }, 'Excluir tudo');
+};
+{ const _r = ROUTER.render; ROUTER.render = function () { _r.apply(this, arguments); try { PHOTOS.hydrate(); } catch {} }; }
+
+/* ============ PWA: instalar e abrir offline (precisa de sw.js e manifest ao lado do index.html) ============ */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+if (!CLOUD.keyOk() && SUPABASE.anonKey) { try { console.error('Life OS: a chave em SUPABASE.anonKey é secreta (service_role). Use só a chave pública (anon/publishable).'); } catch {} }
+
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.getElementById) boot();
+
+</script>
+</body>
+</html>
