@@ -1471,10 +1471,54 @@ ACTIONS.wname=d=>{const P=WD.get(STORE.get(),d.d);wmodal('Nome do treino',[['tit
 ACTIONS.wclear=d=>{const prev=JSON.stringify(WD.get(STORE.get(),d.d));STORE.set(s=>{const D=WD.ensure(s,d.d);D.title='';D.ex=[]});ROUTER.render();UI.toast('Dia limpo',()=>{STORE.set(s=>{s.workout.days[d.d]=JSON.parse(prev)});ROUTER.render()})};
 ACTIONS.wgen=()=>{const st=STORE.get(),has=Object.values(st.workout.days||{}).some(x=>x&&x.ex&&x.ex.length)||st.workout.templates.length>0;const o=wmodal('Gerar treino',[['lv','Nível','select',[['ini','Iniciante'],['int','Intermediário'],['avc','Avançado']]],['sp','Tipo de treino','select',Object.entries(WSPLITS).map(([k,v])=>[k,v.n])],['nd','Dias por semana','select',[2,3,4,5,6].map(n=>[String(n),n+' dias'])]],{nd:'3'},o=>{const v=UI.read(o),nd=+v.nd||3,days=wgenPlan(v.lv,v.sp,nd),prev=JSON.stringify(STORE.get().workout.days||{});STORE.set(s=>{const all={};[1,2,3,4,5,6,0].forEach(k=>{all[String(k)]=days[String(k)]||{title:'',ex:[]}});s.workout.days=all});WSEL=String((WDAYS_N[nd]||WDAYS_N[3])[0]);ROUTER.render();UI.toast('Treino gerado',()=>{STORE.set(s=>{s.workout.days=JSON.parse(prev)});ROUTER.render()})});if(has)o.querySelector('.lo-form').insertAdjacentHTML('beforeend','<p class="help">Isso substitui o plano atual (dá para desfazer logo depois).</p>')};
 
+
+/* ===== TREINO · aba Progressão (gráficos de evolução) ===== */
+const WPROG={ex:0,m:'load'};
+const WPM={load:['Carga máxima','Maior carga do dia'],e1rm:['1RM estimado','Fórmula de Epley'],vol:['Volume','Séries × reps × carga, somado no dia']};
+const sdm=d=>d.slice(8,10)+'/'+d.slice(5,7);
+function progData(st){
+  const by={};st.workout.sessions.filter(x=>+x.load&&tdate(x)).forEach(x=>{const k=String(x.title).trim().toLowerCase();(by[k]=by[k]||{name:x.title,a:[]}).a.push(x)});
+  return Object.values(by).sort((a,b)=>b.a.length-a.a.length)}
+function progTab(st){
+  const S=st.workout.sessions.filter(x=>tdate(x)),u=WUNIT(),cv=u==='lb'?WCONV:1,r1=v=>Math.round(v*cv*10)/10;
+  if(!S.length)return box('Progressão',UI.empty('Registre treinos com carga para ver sua evolução.'));
+  const T=T0(),w0=wk(T);
+  /* semanas (últimas 8) */
+  const W=[];for(let k=7;k>=0;k--){const a=addD(w0,-7*k),b=addD(a,6),A=S.filter(x=>tdate(x)>=a&&tdate(x)<=b);
+    W.push({l:sdm(a),vol:A.reduce((t,x)=>t+vol(x),0),days:new Set(A.map(tdate)).size,n:A.length})}
+  const cur=W[7],prev=W[6],dv=prev.vol>0?Math.round(100*(cur.vol-prev.vol)/prev.vol):null;
+  const D=progData(st),R=REC(st);
+  const d30=addD(T,-30),prs=Object.values(R).filter(x=>tdate(x)>=d30).length;
+  const tot=S.filter(x=>tdate(x)>=d30);
+  const stats=UI.stats([
+    {label:'Dias treinados (7 dias)',value:String(new Set(S.filter(x=>tdate(x)>=addD(T,-6)).map(tdate)).size)},
+    {label:'Volume da semana',value:WU(cur.vol)+' '+u,hint:dv==null?'sem semana anterior':(dv>=0?'+':'')+dv+'% vs semana passada'},
+    {label:'Recordes em 30 dias',value:String(prs)},
+    {label:'Exercícios em 30 dias',value:String(new Set(tot.map(x=>String(x.title).toLowerCase())).size)}]);
+  let out=stats;
+  out+=box('Volume por semana ('+u+')',W.some(x=>x.vol)?SVGB(W.map(x=>({l:x.l,v:[Math.round(x.vol*cv)]})),['var(--accent)'],v=>v+' '+u):'<p class="module-sum">Sem carga registrada nas últimas 8 semanas.</p>');
+  out+=box('Dias de treino por semana',SVGB(W.map(x=>({l:x.l,v:[x.days]})),['#22c55e'],v=>v+' dia(s)'));
+  /* evolução por exercício */
+  if(!D.length)return out+box('Evolução por exercício',UI.empty('Registre exercícios com carga para ver a evolução.'));
+  const ei=Math.min(WPROG.ex,D.length-1),E0=D[ei],m=WPM[WPROG.m]?WPROG.m:'load';
+  const byDay={};E0.a.forEach(x=>{const d=tdate(x),v=m==='load'?+x.load:m==='e1rm'?e1(x):vol(x);byDay[d]=m==='vol'?(byDay[d]||0)+v:Math.max(byDay[d]||0,v)});
+  const days=Object.keys(byDay).sort().slice(-20),pts=days.map(d=>({l:sdm(d),v:r1(byDay[d])}));
+  const first=pts[0],last=pts[pts.length-1],best=Math.max(...pts.map(p=>p.v)),df=first&&first.v?Math.round(100*(last.v-first.v)/first.v):0;
+  const sel=D.slice(0,12).map((x,i)=>`<button type="button" class="${i===ei?'primary':'secondary'} sm" data-action="wprog" data-k="ex" data-v="${i}">${E(x.name)}</button>`).join(' ');
+  const mt=Object.keys(WPM).map(k=>`<button type="button" class="${k===m?'primary':'secondary'} sm" data-action="wprog" data-k="m" data-v="${k}">${WPM[k][0]}</button>`).join(' ');
+  out+=box('Evolução por exercício',`<div class="btns" style="flex-wrap:wrap;margin-bottom:10px">${sel}</div><div class="btns" style="flex-wrap:wrap;margin-bottom:12px">${mt}</div>
+    <p class="module-sum"><b>${E(E0.name)}</b> · ${WPM[m][0]} (${m==='e1rm'||m==='load'||m==='vol'?u:''}) · ${WPM[m][1]}</p>${SVGL(pts)}
+    ${pts.length>1?`<p class="module-sum">De <b>${first.v} ${u}</b> (${first.l}) para <b>${last.v} ${u}</b> (${last.l}): <b>${df>=0?'+':''}${df}%</b> · melhor marca: <b>${best} ${u}</b> · ${days.length} dia(s) registrados</p>`:''}`);
+  /* quadro de recordes/progresso de todos */
+  out+=box('Resumo de todos os exercícios',lst2(D,x=>{const a=sortBy(x.a,tdate),f=a[0],l=a[a.length-1],d=e1(f)?Math.round(100*(e1(l)-e1(f))/e1(f)):0;
+    return `<div class="row"><div class="row-main"><div><div class="row-title">${E(x.name)} ${d>0?UI.badge('+'+d+'%','ok'):''}</div><div class="row-meta">1RM ≈ ${WU(e1(f))} → ${WU(e1(l))} ${u} · carga atual ${WU(l.load)} ${u} · ${a.length} registro(s)</div></div></div></div>`},UI.empty('Sem dados.')));
+  return out}
+ACTIONS.wprog=d=>{if(d.k==='ex')WPROG.ex=+d.v||0;else if(d.k==='m')WPROG.m=d.v;ROUTER.render()};
+
 RICH.treino=RP('treino',['Treinos','Histórico','Progressão','Recordes','Configurar'],[
  st=>wtab(st),
  st=>{const R=REC(st);return TAB('Sessões','sess',sortBy(st.workout.sessions,x=>tdate(x),1).slice(0,40),x=>srow(x,R),'Registrar exercício')},
- st=>{const by={};st.workout.sessions.filter(x=>+x.load).forEach(x=>(by[String(x.title).toLowerCase()]=by[String(x.title).toLowerCase()]||[]).push(x));const K=Object.entries(by).filter(([,a])=>a.length>1).sort((a,b)=>b[1].length-a[1].length).slice(0,4);return K.length?K.map(([k,a])=>box(E(a[0].title)+' · carga',SVGL(sortBy(a,tdate).slice(-12).map(x=>({l:dbr(tdate(x)),v:+x.load}))))).join(''):box('Progressão',UI.empty('Registre o mesmo exercício com carga em 2 dias para ver a evolução.'))},
+ st=>progTab(st),
  st=>{const R=Object.values(REC(st));return box('Recordes (1RM estimado, fórmula de Epley)',lst2(sortBy(R,x=>e1(x),1),x=>`<div class="row"><div class="row-main"><div><div class="row-title">${E(x.title)}</div><div class="row-meta">${WU(e1(x))} ${WUNIT()} · ${WU(x.load)} ${WUNIT()} × ${x.reps||0} · ${dbr(tdate(x))}</div></div></div></div>`,UI.empty('Os recordes aparecem quando você registra cargas.')))},
  st=>{const P=st.settings.workout||{unit:'kg'};return box('Unidade das cargas',`<p>Unidade de exibição das cargas: <b>${E(P.unit||'kg')}</b></p><div class="btns"><button type="button" class="secondary" data-action="wunit">Alternar kg / lb</button></div>`)+box('Plano de treino',`<p class="module-sum">Seu plano fica na aba <b>Treinos</b>: escolha o dia da semana, adicione, edite, troque ou remova exercícios. Use <b>Gerar treino</b> para montar um plano pronto (Full Body, AB, ABC, ABCD ou Push/Pull/Legs) por nível.</p><div class="btns"><button type="button" class="secondary" data-action="cadd" data-k="wgen">Gerar treino</button></div>`)}
 ],i=>i===0?addBtn('wgen','Gerar treino'):i===1?addBtn('sess','Registrar exercício'):i===4?`<div class="btns"><button type="button" class="primary" data-action="wunit">Unidade: ${E(STORE.get().settings.workout.unit||'kg')}</button></div>`:'');
@@ -2488,25 +2532,25 @@ const LO3=(()=>{
     for(;z>3;z--){const a=merc(z,bb.maxLa,bb.minLo),b=merc(z,bb.minLa,bb.maxLo);if(b[0]-a[0]<=w*.84&&b[1]-a[1]<=h*.84)break}
     const a=merc(z,bb.maxLa,bb.minLo),b=merc(z,bb.minLa,bb.maxLo),ox=(a[0]+b[0])/2-w/2,oy=(a[1]+b[1])/2-h/2;
     return{z,ox,oy,f:p=>{const m=merc(z,p[0],p[1]);return[m[0]-ox,m[1]-oy]}}}
-  const tu=(z,X,y)=>`https://${'abcd'[(X+y)&3]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${X}/${y}@2x.png`;
+  const tu=(z,X,y)=>`https://tile.openstreetmap.org/${z}/${X}/${y}.png`;
   function geo(pts,w,h){const v=view(pts,w,h),z=v.z,ox=v.ox,oy=v.oy,n=2**z,tiles=[];
     for(let x=Math.floor(ox/256);x<=Math.floor((ox+w)/256);x++)for(let y=Math.floor(oy/256);y<=Math.floor((oy+h)/256);y++){if(y<0||y>=n)continue;
-      {const X=((x%n)+n)%n;tiles.push({src:tu(z,X,y),alt:`https://tile.openstreetmap.org/${z}/${X}/${y}.png`,left:x*256-ox,top:y*256-oy})}}
+      {const X=((x%n)+n)%n;tiles.push({src:tu(z,X,y),alt:`https://a.tile.openstreetmap.org/${z}/${X}/${y}.png`,left:x*256-ox,top:y*256-oy})}}
     return{tiles,P:proj(pts,v.f),M:kmPts(pts).map(v.f)}}
   function tileMap(pts){if(!pts.length)return '<div class="rmap-empty">Sem pontos de GPS gravados.</div>';
     const g=geo(pts,W,H);
-    return g.tiles.map(t=>`<img alt="" src="${t.src}" style="left:${t.left.toFixed(1)}px;top:${t.top.toFixed(1)}px" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='${t.alt}'}">`).join('')+trail(g.P,g.M)+'<span class="rmap-att">© OpenStreetMap · © CARTO</span>'}
+    return g.tiles.map(t=>`<img alt="" src="${t.src}" style="left:${t.left.toFixed(1)}px;top:${t.top.toFixed(1)}px" onerror="if(this.dataset.f){this.remove()}else{this.dataset.f=1;this.src='${t.alt}'}">`).join('')+trail(g.P,g.M)+'<span class="rmap-att">© OpenStreetMap</span>'}
   /* imagem para compartilhar (mapa + trajeto + números), como no Strava */
   async function shareImg(r){const pts=r.pts||[],CW=1080,CH=1440,MH=840,c=document.createElement('canvas');c.width=CW;c.height=CH;const g=c.getContext('2d'),F='system-ui,-apple-system,Segoe UI,sans-serif';
     g.fillStyle='#fff';g.fillRect(0,0,CW,CH);g.fillStyle='#e9ecf1';g.fillRect(0,0,CW,MH);
     if(pts.length){const m=geo(pts,CW,MH);g.save();g.beginPath();g.rect(0,0,CW,MH);g.clip();
-      await Promise.all(m.tiles.map(t=>new Promise(res=>{const im=new Image(),to=setTimeout(res,5000);im.crossOrigin='anonymous';im.onload=()=>{clearTimeout(to);g.drawImage(im,t.left,t.top,256,256);res()};let tried=0;im.onerror=()=>{if(!tried&&t.alt){tried=1;im.src=t.alt}else{clearTimeout(to);res()}};im.src=t.src})));
+      await Promise.all(m.tiles.map(t=>new Promise(res=>{const im=new Image(),to=setTimeout(res,5000);im.crossOrigin='anonymous';im.onload=()=>{clearTimeout(to);if(im.naturalWidth>0)g.drawImage(im,t.left,t.top,256,256);res()};let tried=0;im.onerror=()=>{if(!tried&&t.alt){tried=1;im.src=t.alt}else{clearTimeout(to);res()}};im.src=t.src})));
       const line=(w,col)=>{g.beginPath();m.P.forEach((q,i)=>i&&!q.gap?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.lineWidth=w;g.strokeStyle=col;g.lineCap='round';g.lineJoin='round';g.stroke()};
       line(20,'#fff');line(12,'#2f7de1');
       m.M.forEach((q,i)=>{g.beginPath();g.arc(q[0],q[1],22,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#2f7de1';g.stroke();g.fillStyle='#222';g.font='700 24px '+F;g.textAlign='center';g.fillText(i+1,q[0],q[1]+8)});
       const dot=(q,col)=>{g.beginPath();g.arc(q[0],q[1],17,0,7);g.fillStyle=col;g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke()};
       dot(m.P[0],'#22c55e');if(m.P.length>1)dot(m.P[m.P.length-1],'#ef4444');
-      g.restore();g.font='22px '+F;g.textAlign='right';g.fillStyle='rgba(0,0,0,.55)';g.fillText('© OpenStreetMap · © CARTO',CW-18,MH-14)}
+      g.restore();g.font='22px '+F;g.textAlign='right';g.fillStyle='rgba(0,0,0,.55)';g.fillText('© OpenStreetMap',CW-18,MH-14)}
     const pace=r.dist>0?r.sec/(r.dist/1000):0;g.textAlign='left';
     g.fillStyle='#6b7280';g.font='600 40px '+F;g.fillText('Corrida · '+UTIL.dateBR(r.date),56,MH+84);
     g.fillStyle='#111';g.font='800 190px '+F;g.fillText(fKm(r.dist),56,MH+270);const wd=g.measureText(fKm(r.dist)).width;g.font='600 56px '+F;g.fillStyle='#6b7280';g.fillText('km',56+wd+18,MH+270);
@@ -2529,7 +2573,7 @@ const LO3=(()=>{
   function liveTiles(T,v){const z=v.z,n=2**z,need=new Set(),M=lm.tiles,now=Date.now();
     for(let x=Math.floor(v.ox/256);x<=Math.floor((v.ox+W)/256);x++)for(let y=Math.floor(v.oy/256);y<=Math.floor((v.oy+H)/256);y++){if(y<0||y>=n)continue;
       const k=z+'/'+x+'/'+y;need.add(k);let e=M.get(k);
-      if(!e){const X=((x%n)+n)%n,im=new Image();e={z,x,y,el:im,st:0,tr:0,src:tu(z,X,y),alt:`https://tile.openstreetmap.org/${z}/${X}/${y}.png`};
+      if(!e){const X=((x%n)+n)%n,im=new Image();e={z,x,y,el:im,st:0,tr:0,src:tu(z,X,y),alt:`https://a.tile.openstreetmap.org/${z}/${X}/${y}.png`};
         im.alt='';im.decoding='async';im.draggable=false;im.style.opacity='0';
         im.onload=()=>{e.st=1;im.style.opacity='1';lmPrune()};
         im.onerror=()=>{if(!e.tr){e.tr=1;im.src=e.alt}else{e.st=2;e.t=Date.now();lmPrune()}};
@@ -2561,7 +2605,7 @@ const LO3=(()=>{
     if(lv&&lv.box===box)return lv;lvKill();
     const map=L.map(box,{zoomControl:true,zoomSnap:0.5,preferCanvas:true}).setView([-14.2,-51.9],4);let errs=0;
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-    osm.on('tileerror',()=>{if(++errs===6){map.removeLayer(osm);L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap · © CARTO'}).addTo(map)}});
+    osm.on('tileerror',()=>{if(++errs===6){map.removeLayer(osm);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap'}).addTo(map)}});
     const cas=L.polyline([],{color:'#fff',weight:10,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(map),
           ln=L.polyline([],{color:'#2f7de1',weight:6,lineCap:'round',lineJoin:'round'}).addTo(map),kg=L.layerGroup().addTo(map);
     lv={box,map,cas,ln,kg,dot:null,st:null,follow:true,ready:false};
@@ -2584,7 +2628,7 @@ const LO3=(()=>{
     if(v.follow&&!v.ready)v.map.setView([la,lo],17)}
   function sumLeaf(pts){if(!pts.length)return;lfLoad().then(ok=>{if(!ok||!ov||!ov.querySelector('#rLeaf'))return;
     const v=showLeaf();if(!v)return;v.follow=false;drawLeaf(pts);v.map.fitBounds(L.latLngBounds(pts.map(p=>[p[0],p[1]])),{padding:[28,28],maxZoom:18})})}
-  const liveBox=()=>`<div class="rmap"><div class="rmap-in"><div class="rm-t"></div><div class="rm-s"></div><span class="rmap-att rm-a" style="display:none">© OpenStreetMap · © CARTO</span></div><div id="rLeaf" class="rleaf" hidden></div></div>`;
+  const liveBox=()=>`<div class="rmap"><div class="rmap-in"><div class="rm-t"></div><div class="rm-s"></div><span class="rmap-att rm-a" style="display:none">© OpenStreetMap</span></div><div id="rLeaf" class="rleaf" hidden></div></div>`;
   const fit=()=>{if(!ov)return;ov.querySelectorAll('.rmap').forEach(m=>{const i=m.firstElementChild;if(i&&i.classList.contains('rmap-in'))i.style.transform='scale('+(m.clientWidth/W)+')'})};
   const mapBox=inner=>`<div class="rmap"><div class="rmap-in">${inner}</div></div>`;
 
