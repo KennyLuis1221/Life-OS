@@ -329,6 +329,15 @@ button.row:hover{transform:translateX(3px)}
 .sync-ch{display:grid;gap:8px;margin-top:16px}.sync-ch button{width:100%;padding:12px;border-radius:12px}
 .lo-priv p{margin:0 0 10px;font-size:13px;line-height:1.55}
 </style>
+<style id="wrow-fix">
+.list>.row.wrow,.row.wrow:has(.row-btns){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px 14px}
+.wrow .row-main{display:block;min-width:0;margin:0}
+.wrow .row-title{line-height:1.3;overflow-wrap:anywhere}
+.wrow .row-meta{margin-top:3px;line-height:1.4}
+.wrow .row-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;width:100%}
+.wrow .row-btns button{margin:0;min-height:40px;padding:8px 4px;font-size:13px;line-height:1.2;white-space:nowrap;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+@media(max-width:380px){.wrow .row-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <a class="skip" href="#view">Pular para o conteúdo</a>
@@ -1445,7 +1454,7 @@ const wtab=st=>{
   const chips=DAYS.map(([k,l])=>{const n=WD.get(st,k).ex.length;return `<button type="button" class="wday${k===sel?' on':''}" data-action="wsel" data-d="${k}" aria-pressed="${k===sel}" aria-label="${l}, ${n?n+' exercícios':'descanso'}"><b>${l.slice(0,3)}</b><small>${n?n+' ex.':'—'}</small>${String(wd(T))===k?'<i class="wtoday"></i>':''}</button>`}).join('');
   const isDone=n=>fut?null:st.workout.sessions.find(x=>tdate(x)===dt&&String(x.title).toLowerCase()===String(n).toLowerCase());
   const nd=P.ex.filter(e=>isDone(e.name)).length,u=WUNIT();
-  const rows=P.ex.map(e=>{const s=isDone(e.name),l=lastOf(st,e.name);return `<div class="row${s?' is-done':''}"><div class="row-main"><div><div class="row-title">${E(e.name)}${s?' '+UI.badge('Feito','ok'):''}</div><div class="row-meta">${E(e.sets||3)}×${E(e.reps||'10')}${+e.load?' · '+WU(e.load,u)+' '+u:''}${e.group?' · '+E(e.group):''}${l&&+l.load&&+l.load!==+e.load?' · última carga '+WU(l.load,u)+' '+u:''}</div></div></div><div class="row-btns">${s?wbtn('wundo',sel,s.id,'Desfazer'):wbtn('wlog',sel,e.id,'Registrar')}${wbtn('wedit',sel,e.id,'Editar')}${wbtn('wswap',sel,e.id,'Trocar')}${wbtn('wrem',sel,e.id,'Remover')}</div></div>`}).join('');
+  const rows=P.ex.map(e=>{const s=isDone(e.name),l=lastOf(st,e.name);return `<div class="row wrow${s?' is-done':''}"><div class="row-main"><div><div class="row-title">${E(e.name)}${s?' '+UI.badge('Feito','ok'):''}</div><div class="row-meta">${E(e.sets||3)}×${E(e.reps||'10')}${+e.load?' · '+WU(e.load,u)+' '+u:''}${e.group?' · '+E(e.group):''}${l&&+l.load&&+l.load!==+e.load?' · última carga '+WU(l.load,u)+' '+u:''}</div></div></div><div class="row-btns">${s?wbtn('wundo',sel,s.id,'Desfazer'):wbtn('wlog',sel,e.id,'Registrar')}${wbtn('wedit',sel,e.id,'Editar')}${wbtn('wswap',sel,e.id,'Trocar')}${wbtn('wrem',sel,e.id,'Remover')}</div></div>`}).join('');
   const body=P.ex.length
     ?UI.progress(Math.round(100*nd/P.ex.length),'Exercícios feitos')+`<p class="module-sum">${nd} de ${P.ex.length} feito(s) ${isT?'hoje':fut?'(dia ainda não chegou)':'em '+dbr(dt)}</p><div class="list">${rows}</div><div class="btns" style="margin-top:12px"><button type="button" class="secondary sm" data-action="wname" data-d="${sel}">Nomear treino</button> <button type="button" class="secondary sm" data-action="wclear" data-d="${sel}">Limpar dia</button> <button type="button" class="secondary sm" data-action="cadd" data-k="wgen">Gerar treino</button></div>`
     :UI.empty('Dia livre. Adicione exercícios ou gere um treino pronto.',`<div class="btns">${addBtn('wex','Adicionar exercício')} <button type="button" class="secondary" data-action="cadd" data-k="wgen">Gerar treino</button></div>`);
