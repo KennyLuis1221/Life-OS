@@ -261,6 +261,30 @@ button.row:hover{transform:translateX(3px)}
 @media(max-width:640px){.mo-ghost{align-items:stretch;padding:0}.mo-ghost .lo-box{width:100%;max-height:100vh;border-radius:0}}
 .lo-toast.mo-out{animation:moToastOut .25s ease forwards}
 </style>
+<style id="lo-modpick">
+.mp{position:fixed;inset:0;z-index:100003;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.mp-in{max-width:880px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 18px calc(120px + env(safe-area-inset-bottom,0px))}
+.mp h1{margin:6px 0 6px;font-size:28px;line-height:1.15}.mp .mp-sub{color:var(--muted);margin:0 0 16px;font-size:14.5px;line-height:1.5}
+.mp-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.mp-cat{text-transform:uppercase;font-size:11px;letter-spacing:.1em;color:var(--muted);margin:20px 2px 8px;font-weight:700}
+.mp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mp-it{display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;padding:14px;border-radius:16px;background:var(--panel);color:var(--text);border:2px solid var(--line);transition:border-color .15s,background .15s,transform .15s;position:relative}
+.mp-it:hover{transform:translateY(-1px)}
+.mp-it .mi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);flex:none}
+.mp-it .mi .ic{width:20px;height:20px}
+.mp-it b{display:block;font-size:14px}.mp-it small{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:3px}
+.mp-it .ck{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:13px;font-weight:800;background:var(--panel)}
+.mp-it[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}
+.mp-it[aria-pressed=true] .ck{background:var(--accent);border-color:var(--accent);color:#fff}
+.mp-it[aria-pressed=true] .mi{background:var(--panel);color:var(--accent)}
+.mp-it:focus-visible,.mp-bar button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mp-it b{padding-right:26px}.mp-it small{font-weight:400}.mp h1:focus{outline:none}
+.mp-bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:2}
+.mp-bar .cnt{color:var(--muted);font-size:13.5px}.mp-bar .grp{display:flex;gap:8px}
+.mp-warn{color:var(--danger);font-size:13px;margin:8px 2px 0}
+@media(max-width:640px){.mp h1{font-size:24px}.mp-grid{grid-template-columns:1fr}.mp-bar{flex-direction:column;align-items:stretch}.mp-bar .grp{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.mp-it{transition:none}.mp-it:hover{transform:none}}
+</style>
 <style id="lo-login-auth">
 /* Login com e-mail e senha — mesma estrutura visual de antes */
 #login .lg-f{text-align:left;margin:12px 0 0}
@@ -364,7 +388,7 @@ button.row:hover{transform:translateX(3px)}
     <nav class="nav" aria-label="Principal">
       <button type="button" data-action="go" data-to="#/dashboard" aria-label="Dashboard"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-layout"/></svg></span><span>Dashboard</span></button>
       <button type="button" data-action="go" data-to="#/dia" aria-label="Meu Dia"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span>Meu Dia</span></button>
-      <button type="button" data-action="go" data-to="#/modulos" aria-label="16 módulos"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span><span>16 módulos</span></button><button type="button" class="only-mobile" data-action="favs" aria-label="Favoritos"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span>Favoritos</span></button>
+      <button type="button" data-action="go" data-to="#/modulos" aria-label="Módulos"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span><span id="modCount">Módulos</span></button><button type="button" class="only-mobile" data-action="favs" aria-label="Favoritos"><span class="icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span><span>Favoritos</span></button>
     </nav>
     <div class="nav-label">Favoritos</div>
     <nav class="nav" id="favNav" aria-label="Favoritos"></nav>
@@ -426,7 +450,7 @@ const STORE = (() => {
   const emptyState = () => ({
     schemaVersion: CONFIG.schemaVersion,
     migratedFrom: null, migratedAt: null,
-    profile: { name: '', createdAt: UTIL.nowISO(), theme: 'auto', favorites: ['rotina', 'finance', 'goals'] },
+    profile: { name: '', createdAt: UTIL.nowISO(), theme: 'auto', favorites: ['rotina', 'finance', 'goals'], modules: [], modulesChosen: false },
     settings: { dashboard: { today: true, habits: true, goal: true, advanced: true }, waterGoalMl: null, onboarded: false },
     routine: { tasks: [], habits: [], habitLog: {}, events: [], journal: {}, reviews: {} },
     finance: { accounts: [], transactions: [], categories: [], budgets: [], bills: [], investments: [], debts: [], wishlist: [] },
@@ -510,7 +534,7 @@ const STORE = (() => {
   /* ---- Validação de formato: array onde é array, objeto onde é objeto, sem null ----
      O molde é o estado vazio + os campos que ENS() acrescenta depois. */
   const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
-  const PRIM_ARRAYS = new Set(['profile.favorites']); // listas de texto, não de registros
+  const PRIM_ARRAYS = new Set(['profile.favorites', 'profile.modules']); // listas de texto, não de registros
   const template = () => { const t = emptyState(); try { if (typeof ENS === 'function') ENS(t); } catch {} return t; };
   function clean(base, cur, path, fx) {
     if (Array.isArray(base)) {
@@ -691,6 +715,7 @@ const ROUTER = {
     v.innerHTML = page(r, STORE.get());
     const si = document.getElementById('searchInput'), want = r.name === 'busca' ? r.q : ''; if (si && si.value !== want) si.value = want;
     document.querySelectorAll('.nav button').forEach(b => { const on = b.dataset.to === '#/' + [r.name, r.id].filter(Boolean).join('/') || (b.dataset.to === '#/dashboard' && !r.name); b.classList.toggle('active', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+    try { MODPICK.sync(); } catch (e) { console.error('MODPICK', e); }
     const nb=document.getElementById('bellCount'),nn=MODULES.flatMap(m=>m.alerts(STORE.get(),UTIL.today())).length;nb.textContent=nn;nb.hidden=!nn;if(same){window.scrollTo(0, y);const t=v.querySelector('.tabs');if(t)t.scrollLeft=tl}else window.scrollTo(0, 0);
   }
 };
@@ -838,6 +863,10 @@ const MODULES = DEFS.map(([id, icon, name, category, desc, lists]) => ({
     return o; }
 }));
 const MOD = id => MODULES.find(m => m.id === id);
+/* Módulos que a pessoa escolheu usar (enquanto não escolher, todos aparecem) */
+const modOn = id => { try { const p = STORE.get().profile; return !p.modulesChosen || p.modules.includes(id); } catch { return true; } };
+const ACTM = () => MODULES.filter(m => modOn(m.id));
+MODULES.forEach(m => { ['alerts', 'daily', 'search'].forEach(k => { const f = m[k]; m[k] = function () { return modOn(m.id) ? f.apply(this, arguments) : []; }; }); });
 function rowTitle(x, l) { return String(x[l.fields[0][0]] ?? x.title ?? x.name ?? x.text ?? '(sem título)'); }
 function rowMeta(x, l) {
   const fmt = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? UTIL.dateBR(v) : v;
@@ -854,7 +883,7 @@ const PAGES = {
     const dt = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     return gate([E(dt), `${g}${nome ? ', ' + E(nome) : ''}! `, 'Uma visão rápida do que importa hoje.']) + UI.stats([
       { label: 'Saldo disponível', value: fin[0].value, hint: 'Despesas do mês: ' + fin[1].value }, { label: 'Tarefas de hoje', value: rot[0].value, hint: rot[1].value + ' atrasadas' },
-      { label: 'Hábitos hoje', value: rot[2].value }, { label: 'Nível ' + GAME.level(GAME.xpOf(st)), value: GAME.xpOf(st) + ' XP', pct: GAME.xpOf(st) % GAME.PER_LEVEL, hint: (GAME.PER_LEVEL - GAME.xpOf(st) % GAME.PER_LEVEL) + ' XP para o próximo nível' }]) +
+      { label: 'Hábitos hoje', value: rot[2].value }, { label: 'Nível ' + GAME.level(GAME.xpOf(st)), value: GAME.xpOf(st) + ' XP', pct: GAME.xpOf(st) % GAME.PER_LEVEL, hint: (GAME.PER_LEVEL - GAME.xpOf(st) % GAME.PER_LEVEL) + ' XP para o próximo nível' }].filter((x, i) => [modOn('finance'), modOn('rotina'), modOn('rotina'), true][i])) +
       PAGES._onb(st) + PAGES._hoje(st) + PAGES._progresso(st, G, pct, fin) + PAGES._vida(st) + GAME.panel(st);
   },
   _hoje(st) {
@@ -872,22 +901,23 @@ const PAGES = {
   _onb(st) {
     if (st.settings.onboarded) return '';
     const go = (to, t) => `<li><button type="button" class="secondary sm" data-action="go" data-to="${to}">${t}</button></li>`;
-    return `<div class="card onb"><div class="card-head"><h3>Comece pelo essencial</h3><button type="button" class="ghost sm" data-action="onbdone">Entendi</button></div><p class="row-meta">São 3 passos. Os outros módulos ficam em Explorar quando você precisar.</p><ol>${go('#/m/rotina', 'Adicionar uma tarefa')}${go('#/m/finance', 'Registrar um lançamento')}${go('#/m/goals', 'Definir uma meta')}</ol></div>`;
+    return `<div class="card onb"><div class="card-head"><h3>Comece pelo essencial</h3><button type="button" class="ghost sm" data-action="onbdone">Entendi</button></div><p class="row-meta">Os outros módulos ficam em Explorar quando você precisar.</p><ol>${modOn('rotina') ? go('#/m/rotina', 'Adicionar uma tarefa') : ''}${modOn('finance') ? go('#/m/finance', 'Registrar um lançamento') : ''}${modOn('goals') ? go('#/m/goals', 'Definir uma meta') : ''}</ol></div>`;
   },
   _progresso(st, G, pct, fin) {
     const T = UTIL.today(), hs = ACT(st.routine.habits).filter(h => hFixed(h, T)), hd = hs.filter(h => (st.routine.habitLog[T] || []).includes(h.id)).length, hp = hs.length ? Math.round(100 * hd / hs.length) : 0;
     const bar = (t, v, p) => `<div class="metric-line"><span>${E(t)}</span><b>${E(v)}</b></div>${p == null ? '' : UI.progress(p, t)}`;
     return `<div class="card"><div class="card-head"><h3>Progresso</h3></div>` +
-      (G ? bar('Meta principal: ' + rowTitle(G, MOD('goals').lists[0]), pct + '%', pct) : `<p class="row-meta">Nenhuma meta ainda.</p><button type="button" class="primary sm" data-action="go" data-to="#/m/goals">Criar meta</button>`) +
-      (hs.length ? bar('Hábitos hoje', hd + ' de ' + hs.length, hp) : '') +
-      bar('Financeiro: saldo / despesas do mês', fin[0].value + ' / ' + fin[1].value) + `</div>`;
+      (!modOn('goals') ? '' : G ? bar('Meta principal: ' + rowTitle(G, MOD('goals').lists[0]), pct + '%', pct) : `<p class="row-meta">Nenhuma meta ainda.</p><button type="button" class="primary sm" data-action="go" data-to="#/m/goals">Criar meta</button>`) +
+      (modOn('rotina') && hs.length ? bar('Hábitos hoje', hd + ' de ' + hs.length, hp) : '') +
+      (modOn('finance') ? bar('Financeiro: saldo / despesas do mês', fin[0].value + ' / ' + fin[1].value) : '') + `</div>`;
   },
   _vida(st) {
     const T = UTIL.today(), w0 = addD(T, -6), ml = st.health.waterLog[T] || 0, g = wgoal(st);
     const tr = st.workout.sessions.filter(x => x.date >= w0 && x.date <= T).length, es = st.study.sessions.filter(x => x.date >= w0 && x.date <= T).reduce((a, x) => a + (+x.minutes || 0), 0);
     const L = (t, v, to) => `<button type="button" class="row ghost" data-action="go" data-to="${to}"><div class="row-main"><div class="row-title">${E(t)}</div></div><span class="badge">${E(v)}</span></button>`;
+    if (!modOn('saude') && !modOn('treino') && !modOn('estudos')) return '';
     return `<details class="card lo-more lo-vida"${matchMedia('(min-width:641px)').matches ? ' open' : ''}><summary>Vida</summary><div class="list">` +
-      L('Água hoje', ml + ' / ' + g + ' ml', '#/m/saude/1') + L('Treinos nos últimos 7 dias', String(tr), '#/m/treino') + L('Estudo nos últimos 7 dias', es + ' min', '#/m/estudos/1') + `</div></details>`;
+      (modOn('saude') ? L('Água hoje', ml + ' / ' + g + ' ml', '#/m/saude/1') : '') + (modOn('treino') ? L('Treinos nos últimos 7 dias', String(tr), '#/m/treino') : '') + (modOn('estudos') ? L('Estudo nos últimos 7 dias', es + ' min', '#/m/estudos/1') : '') + `</div></details>`;
   },
   dia(r, st) {
     const hoje = UTIL.today(), it = MODULES.flatMap(m => m.daily(st, hoje)).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
@@ -895,9 +925,9 @@ const PAGES = {
   },
   modulos(r, st) {
     const ESS = ['rotina', 'finance', 'goals'], card = m => `<button type="button" class="card module" data-action="go" data-to="#/m/${m.id}"><span class="module-icon">${ico(m.icon)}</span><strong>${E(m.name)}</strong><small>${E(m.desc)}</small><span class="module-sum">${E(m.summary(st)[0].label)}: <b>${E(m.summary(st)[0].value)}</b></span></button>`;
-    const ess = MODULES.filter(m => ESS.includes(m.id)), rest = MODULES.filter(m => !ESS.includes(m.id)), cats = [...new Set(rest.map(m => m.category))];
-    return gate(['Explorar', MODULES.length + ' módulos']) + `<h2 class="lo-cat">Essenciais</h2><div class="grid module-grid">${ess.map(card).join('')}</div>` +
-      `<details class="lo-more"><summary>Explorar outros módulos (${rest.length})</summary>${cats.map(c => `<h2 class="lo-cat">${E(c)}</h2><div class="grid module-grid">${rest.filter(m => m.category === c).map(card).join('')}</div>`).join('')}</details>`;
+    const AM = ACTM(), ess = AM.filter(m => ESS.includes(m.id)), rest = AM.filter(m => !ESS.includes(m.id)), cats = [...new Set(rest.map(m => m.category))];
+    return gate(['Explorar', AM.length + ' módulos', '', '<button type="button" class="secondary" data-action="modpick">Escolher módulos</button>']) + (ess.length ? `<h2 class="lo-cat">Essenciais</h2><div class="grid module-grid">${ess.map(card).join('')}</div>` : '') +
+      `<details class="lo-more"${ess.length ? '' : ' open'}><summary>Explorar outros módulos (${rest.length})</summary>${cats.map(c => `<h2 class="lo-cat">${E(c)}</h2><div class="grid module-grid">${rest.filter(m => m.category === c).map(card).join('')}</div>`).join('')}</details>`;
   },
   module(r, st) {
     const m = MOD(r.id); if (!m) return UI.empty('Módulo não encontrado.', '<button type="button" class="primary" data-action="go" data-to="#/modulos">Ver módulos</button>');
@@ -939,8 +969,8 @@ const ACTIONS = {
   },
   theme() { const s = STORE.get(), o = ['auto', 'light', 'dark']; STORE.set(x => x.profile.theme = o[(o.indexOf(s.profile.theme) + 1) % 3]); applyTheme(); UI.toast('Tema: ' + THEME_NAME[STORE.get().profile.theme]); },
   notif() { const st = STORE.get(), a = MODULES.flatMap(m => m.alerts(st, UTIL.today())); UI.modal('Notificações', a.length ? `<ul class="lo-alerts">${a.map(x => `<li>${UI.badge(x.level === 'danger' ? 'Atrasado' : 'Atenção', x.level === 'danger' ? 'bad' : 'warn')} ${E(x.text)}</li>`).join('')}</ul>` : '<p>Tudo em dia.</p>'); },
-  quick() { UI.modal('Adicionar em…', `<div class="lo-quick">${MODULES.map(m => `<button type="button" class="secondary" data-action="quickadd" data-m="${m.id}">${ico(m.icon)} ${E(m.name)}</button>`).join('')}</div>`); },
-  favs() { UI.modal('Favoritos', `<div class="lo-quick">${STORE.get().profile.favorites.map(MOD).filter(Boolean).map(m => `<button type="button" class="secondary" data-action="quickgo" data-to="#/m/${m.id}">${ico(m.icon)} ${E(m.name)}</button>`).join('')}</div>`); },
+  quick() { UI.modal('Adicionar em…', `<div class="lo-quick">${ACTM().map(m => `<button type="button" class="secondary" data-action="quickadd" data-m="${m.id}">${ico(m.icon)} ${E(m.name)}</button>`).join('')}</div>`); },
+  favs() { UI.modal('Favoritos', `<div class="lo-quick">${STORE.get().profile.favorites.map(MOD).filter(m => m && modOn(m.id)).map(m => `<button type="button" class="secondary" data-action="quickgo" data-to="#/m/${m.id}">${ico(m.icon)} ${E(m.name)}</button>`).join('')}</div>`); },
   retry() { ROUTER.render(); },
   quickgo(d) { UI.close(); ROUTER.go(d.to); },
   quickadd(d) { // abre o formulário do módulo sem navegar; com 2–3 tipos, mostra antes a escolha do tipo (UI.modal preserva o foco de retorno)
@@ -2310,10 +2340,10 @@ function lgBody(mode, acc) {
 function leaveLogin() {
   const l = document.getElementById('login'); if (!l) return;
   const app = document.querySelector('.app');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { l.remove(); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { l.remove(); try { MODPICK.sync(); } catch {} return; }
   l.classList.add('lg-out');
   if (app) { app.classList.add('lg-enter'); setTimeout(() => app.classList.remove('lg-enter'), 1400); }
-  setTimeout(() => { if (l.parentNode) l.remove(); }, 800);
+  setTimeout(() => { if (l.parentNode) l.remove(); try { MODPICK.sync(); } catch {} }, 800);
 }
 
 function showLogin(mode) {
@@ -2577,7 +2607,7 @@ function boot() { try { bootApp(); } catch (e) { RECOVERY.show(e); } }
 function bootApp() {
   if (CLOUD.configured()) { try { CLOUD.preboot(); } catch {} }
   const st = STORE.load(); ENS(st); mergeLegacyModules(st); applyTheme(); applyProfile();
-  document.getElementById('favNav').innerHTML = st.profile.favorites.map(id => MOD(id)).filter(Boolean).map(m => `<button type="button" data-action="go" data-to="#/m/${m.id}" aria-label="${E(m.name)}"><span class="icon">${ico(m.icon)}</span><span>${E(m.name)}</span></button>`).join('');
+  document.getElementById('favNav').innerHTML = st.profile.favorites.map(id => MOD(id)).filter(m => m && modOn(m.id)).map(m => `<button type="button" data-action="go" data-to="#/m/${m.id}" aria-label="${E(m.name)}"><span class="icon">${ico(m.icon)}</span><span>${E(m.name)}</span></button>`).join('');
   document.addEventListener('click', e => { if (e.target.classList && e.target.classList.contains('lo-ov')) return UI.close(); const b = e.target.closest('[data-action]'); if (b && ACTIONS[b.dataset.action]) ACTIONS[b.dataset.action](b.dataset, b, e); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') UI.close(); UI.keys(e); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.getElementById('searchInput').focus(); } });
   document.getElementById('searchInput').addEventListener('input', e => ROUTER.go('#/busca?q=' + encodeURIComponent(e.target.value)));
@@ -2596,6 +2626,7 @@ function bootApp() {
   else if (!st.profile.name || st.profile.loggedOut || !AUTH.get() || !AUTH.inSession()) showLogin();
   try { GAME.normalize(); GAME.check(); } catch {}
   ROUTER.render();
+  try { MODPICK.sync(); } catch {}
 }
 
 /* ============ NOVO LAYOUT (etapa 1): Início + menu inferior ============ */
@@ -2609,13 +2640,14 @@ PAGES.dashboard=function(r,st){
   const li=a=>a.length?a.map(x=>`<div class="li">${E([x.time,x.title].filter(Boolean).join(' '))}</div>`).join(''):'<div class="sm2">Nada por aqui</div>';
   const mk=(t,ic,body,to,lbl)=>`<article class="hc"><h3>${ico(ic)} ${t}</h3>${body}<button type="button" class="more" data-action="go" data-to="${to}">${lbl}</button></article>`;
   const ch=[['Agenda','calendar','#/dia'],['Tarefas','check','#/m/rotina'],['Finanças','wallet','#/m/finance'],['Sono','n-moon','#/m/saude/3'],['Bem-estar','heart','#/bemestar']];
-  const chips=ch.map(c=>`<button type="button" data-action="go" data-to="${c[2]}"><span class="hb">${c[1].startsWith('n-')?`<svg class="ic" aria-hidden="true"><use href="#${c[1]}"/></svg>`:ico(c[1])}</span>${c[0]}</button>`).join('');
+  const chOn=[true,modOn('rotina'),modOn('finance'),modOn('saude'),['saude','detox','beleza','relacionamentos','pet'].some(modOn)];
+  const chips=ch.filter((c,i)=>chOn[i]).map(c=>`<button type="button" data-action="go" data-to="${c[2]}"><span class="hb">${c[1].startsWith('n-')?`<svg class="ic" aria-hidden="true"><use href="#${c[1]}"/></svg>`:ico(c[1])}</span>${c[0]}</button>`).join('');
   const bars=ls?`<div class="hbars">${[.5,.7,.9,.8,1].map(h=>`<i style="height:${Math.round(h*20)}px"></i>`).join('')}</div>`:'';
-  const grid=mk('Minha agenda','calendar',li(ag),'#/dia','Ver agenda completa')+mk('Minhas tarefas','check',li(tk),'#/m/rotina','Ver todas')+
-    mk('Finanças','wallet',`<div class="sm2">Saldo disponível</div><div class="big">${fin[0].value}</div>`,'#/m/finance','Ver detalhes')+
-    mk('Sono','n-moon',`<div class="sm2">Última noite</div><div class="big">${ls?E(String(ls.hours).replace('.',','))+'h':'—'}</div>${bars}`,'#/m/saude/3','Ver mais')+
-    mk('Bem-estar','heart',`<div class="sm2">Humor de hoje</div><div class="big">${mood?E(mood)+'/5':'—'}</div>`,'#/bemestar','Ver histórico')+
-    mk('Meus hábitos','leaf',`<div class="big">${hd}/${hs.length}</div><div class="sm2">concluídos hoje</div>`,'#/m/rotina/3','Ver hábitos');
+  const grid=mk('Minha agenda','calendar',li(ag),'#/dia','Ver agenda completa')+(modOn('rotina')?mk('Minhas tarefas','check',li(tk),'#/m/rotina','Ver todas'):'')+
+    (!modOn('finance')?'':mk('Finanças','wallet',`<div class="sm2">Saldo disponível</div><div class="big">${fin[0].value}</div>`,'#/m/finance','Ver detalhes'))+
+    (!modOn('saude')?'':mk('Sono','n-moon',`<div class="sm2">Última noite</div><div class="big">${ls?E(String(ls.hours).replace('.',','))+'h':'—'}</div>${bars}`,'#/m/saude/3','Ver mais'))+
+    (!chOn[4]?'':mk('Bem-estar','heart',`<div class="sm2">Humor de hoje</div><div class="big">${mood?E(mood)+'/5':'—'}</div>`,'#/bemestar','Ver histórico'))+
+    (!modOn('rotina')?'':mk('Meus hábitos','leaf',`<div class="big">${hd}/${hs.length}</div><div class="sm2">concluídos hoje</div>`,'#/m/rotina/3','Ver hábitos'));
   return `<div class="hh"><h1>Hoje</h1><span class="chip">${E(dt)}</span></div><div class="hs">${chips}</div>`+
     `<div class="hg"><b>${g}${nome?', '+E(nome):''}!</b><span>Você está fazendo um ótimo trabalho.</span></div><div class="hgrid">${grid}</div>`+
     PAGES._onb(st)+PAGES._progresso(st,G,pct,fin)+GAME.panel(st);
@@ -2677,7 +2709,7 @@ const LO3=(()=>{
   const mcard=(m,st)=>{const x=m.summary(st)[0]||{label:'',value:''};return `<button type="button" class="hm" data-action="go" data-to="#/m/${m.id}"><span class="hmi">${ico(m.icon)}</span><strong>${E(m.name)}</strong><small>${E(x.label)}: <b>${E(x.value)}</b></small></button>`};
   const wide=(ic,t,sub,attrs)=>`<button type="button" class="hm hwide" ${attrs}><span class="hmi">${ic}</span><strong>${E(t)}</strong><small>${E(sub||'')}</small></button>`;
   const head=(t,chip)=>`<div class="hh"><h1>${E(t)}</h1>${chip?`<span class="chip">${E(chip)}</span>`:''}</div>`;
-  const mods=(ids,st)=>`<div class="hgrid">${ids.map(MOD).filter(Boolean).map(m=>mcard(m,st)).join('')}</div>`;
+  const mods=(ids,st)=>{const L=ids.map(MOD).filter(m=>m&&modOn(m.id));return L.length?`<div class="hgrid">${L.map(m=>mcard(m,st)).join('')}</div>`:`<div class="hc"><p class="sm2">Nenhum módulo ativo aqui.</p><button type="button" class="secondary sm" data-action="modpick">Escolher módulos</button></div>`};
   const pendN=st=>MODULES.flatMap(m=>m.daily(st,UTIL.today())).filter(x=>!x.done&&!x.skip).length;
 
   PAGES.plano=function(r,st){const n=pendN(st);
@@ -2685,21 +2717,87 @@ const LO3=(()=>{
 
   PAGES.tracker=function(r,st){const T=UTIL.today(),ml=st.health.waterLog[T]||0,g=wgoal(st),fin=SUMMARY.finance(st),hs=ACT(st.routine.habits).filter(h=>hFixed(h,T)),hd=hs.filter(h=>(st.routine.habitLog[T]||[]).includes(h.id)).length,ls=lastSleep(st);
     const quick=`<div class="hc" style="margin-bottom:16px"><h3>${ico('heart')} Registro rápido</h3><div class="sm2">Água hoje: <b>${ml} / ${g} ml</b></div>${UI.progress(Math.min(100,Math.round(100*ml/g)),'Água')}<div class="hq">${[200,300,500].map(n=>`<button type="button" class="secondary sm" data-action="water" data-ml="${n}">+${n} ml</button>`).join('')}<button type="button" class="secondary sm" data-action="jour">Diário e humor</button><button type="button" class="secondary sm" data-action="go" data-to="#/m/saude/3">Registrar sono${ls?' ('+E(String(ls.hours).replace('.',','))+'h)':''}</button></div></div>`;
-    return head('Tracker','Saldo '+fin[0].value)+quick+`<div class="hsec">Acompanhe</div><div class="hgrid">${wide(ico('leaf'),'Hábitos',hd+' de '+hs.length+' concluídos hoje','data-action="go" data-to="#/m/rotina/3"')}</div>`+mods(HUB.tracker.ids,st);};
+    return head('Tracker','Saldo '+fin[0].value)+(modOn('saude')?quick:'')+`<div class="hsec">Acompanhe</div>${modOn('rotina')?`<div class="hgrid">${wide(ico('leaf'),'Hábitos',hd+' de '+hs.length+' concluídos hoje','data-action="go" data-to="#/m/rotina/3"')}</div>`:''}`+mods(HUB.tracker.ids,st);};
 
   PAGES.bemestar=function(r,st){const T=UTIL.today(),ml=st.health.waterLog[T]||0,ls=lastSleep(st),mood=(st.routine.journal[T]||{}).mood;
-    return head('Bem-estar',ml+' ml de água hoje')+`<div class="hgrid">${wide(ico('heart'),'Humor de hoje',mood?'Hoje: '+mood+'/5':'Ainda sem registro','data-action="jour"')}${wide(`<svg class="ic" aria-hidden="true"><use href="#n-moon"/></svg>`,'Sono',ls?'Última noite: '+String(ls.hours).replace('.',',')+'h':'Registre sua noite','data-action="go" data-to="#/m/saude/3"')}</div>`+`<div class="hsec">Cuide de você</div>`+mods(HUB.bem.ids,st);};
+    return head('Bem-estar',ml+' ml de água hoje')+`<div class="hgrid">${wide(ico('heart'),'Humor de hoje',mood?'Hoje: '+mood+'/5':'Ainda sem registro','data-action="jour"')}${!modOn('saude')?'':wide(`<svg class="ic" aria-hidden="true"><use href="#n-moon"/></svg>`,'Sono',ls?'Última noite: '+String(ls.hours).replace('.',',')+'h':'Registre sua noite','data-action="go" data-to="#/m/saude/3"')}</div>`+`<div class="hsec">Cuide de você</div>`+mods(HUB.bem.ids,st);};
 
   PAGES.avatar=function(r,st){const xp=GAME.xpOf(st),lv=GAME.level(xp),pct=xp%GAME.PER_LEVEL,nome=st.profile.name||'Seu perfil',casa=MOD('casa'),ph=st.profile.photo||PHOTOS.known(st.profile.photoPath)||(st.profile.photoPath?PHOTOS.blank:''),ini=E((st.profile.name||'?').slice(0,1).toUpperCase());
     const photo=`<div class="hc" style="margin-bottom:16px;flex-direction:row;align-items:center;gap:14px"><div class="pf" ${ph?`style="background-image:url('${ph}')" role="img" aria-label="Sua foto" ${st.profile.photoPath&&!PHOTOS.known(st.profile.photoPath)?'data-bgpath="'+E(st.profile.photoPath)+'"':''}`:''}>${ph?'':ini}</div><div style="flex:1;min-width:0"><div class="big">${E(nome)}</div><div class="hq"><label class="pbtn" for="avPhoto">${ph?'Trocar foto':'Colocar foto'}</label>${ph?'<button type="button" class="ghost sm" data-action="rmphoto">Remover foto</button>':''}</div><input type="file" id="avPhoto" accept="image/*" hidden></div></div>`;
     const top=`<div class="hc" style="margin-bottom:16px"><h3>${ico('sparkles')} Nível ${lv}</h3><div class="big">${xp} XP</div>${UI.progress(pct,'Nível')}<div class="sm2">${GAME.PER_LEVEL-pct} XP para o próximo nível</div></div>`;
-    const acts=wide(`<svg class="ic" aria-hidden="true"><use href="#n-user"/></svg>`,nome,'Editar perfil','data-action="profile"')+wide(ico('theme'),'Tema','Automático, claro ou escuro','data-action="theme"')+wide(ico('lock'),'Alterar senha','Mude a senha de acesso','data-action="pwchange"')+wide(ico('bell'),'Notificações','Avisos do sistema','data-action="sysnotif"')+wide(ico('star'),'Favoritos','Atalhos para seus módulos','data-action="favs"')+wide(ico('grid'),'Todos os módulos',MODULES.length+' módulos','data-action="go" data-to="#/modulos"')+wide(ico('database'),'Dados e backup','Exportar e importar','data-action="go" data-to="#/dados"');
-    return head('Avatar','')+photo+top+`<div class="hgrid">${acts}</div>`+(casa?`<div class="hsec">Mais</div><div class="hgrid">${mcard(casa,st)}</div>`:'');};
+    const acts=wide(`<svg class="ic" aria-hidden="true"><use href="#n-user"/></svg>`,nome,'Editar perfil','data-action="profile"')+wide(ico('theme'),'Tema','Automático, claro ou escuro','data-action="theme"')+wide(ico('lock'),'Alterar senha','Mude a senha de acesso','data-action="pwchange"')+wide(ico('bell'),'Notificações','Avisos do sistema','data-action="sysnotif"')+wide(ico('star'),'Favoritos','Atalhos para seus módulos','data-action="favs"')+wide(ico('grid'),'Meus módulos',ACTM().length+' de '+MODULES.length+' ativos · toque para escolher','data-action="modpick"')+wide(ico('grid'),'Todos os módulos',ACTM().length+' módulos','data-action="go" data-to="#/modulos"')+wide(ico('database'),'Dados e backup','Exportar e importar','data-action="go" data-to="#/dados"');
+    return head('Avatar','')+photo+top+`<div class="hgrid">${acts}</div>`+(casa&&modOn('casa')?`<div class="hsec">Mais</div><div class="hgrid">${mcard(casa,st)}</div>`:'');};
 
   const _pm=PAGES.module;
-  PAGES.module=function(r,st){const k=Object.keys(HUB).find(h=>HUB[h].ids.includes(r.id)),to=k?HUB[k].to:'#/avatar',t=k?HUB[k].t:'Avatar';
+  PAGES.module=function(r,st){if(MOD(r.id)&&!modOn(r.id))return `<button type="button" class="hback" data-action="go" data-to="#/avatar">‹ Avatar</button>`+UI.empty('Este módulo está desativado no seu perfil.',`<button type="button" class="primary" data-action="modenable" data-id="${E(r.id)}">Ativar ${E(MOD(r.id).name)}</button> <button type="button" class="secondary" data-action="modpick">Escolher módulos</button>`);
+    const k=Object.keys(HUB).find(h=>HUB[h].ids.includes(r.id)),to=k?HUB[k].to:'#/avatar',t=k?HUB[k].t:'Avatar';
     return `<button type="button" class="hback" data-action="go" data-to="${to}">‹ ${t}</button>`+(()=>{let o=_pm(r,st);try{o=LO3(r,st,o)}catch(e){console.error('LO3',e)}return o})();};
 })();
+/* ============ SELEÇÃO DE MÓDULOS (perfil / primeira entrada) ============ */
+const MODPICK = (() => {
+  const ESS0 = ['rotina', 'finance', 'goals'];
+  let sel = new Set(), first = false, el = null;
+  const hasData = m => { try { const st = STORE.get(); return m.lists.some(l => (at(st, l.path) || []).length); } catch { return false; } };
+  const loggedIn = () => { const st = STORE.get(); return !!st.profile.name && !document.getElementById('login') && !st.profile.loggedOut; };
+  function refreshChrome() {
+    const st = STORE.get();
+    const fn = document.getElementById('favNav');
+    if (fn) fn.innerHTML = st.profile.favorites.map(id => MOD(id)).filter(m => m && modOn(m.id)).map(m => `<button type="button" data-action="go" data-to="#/m/${m.id}" aria-label="${E(m.name)}"><span class="icon">${ico(m.icon)}</span><span>${E(m.name)}</span></button>`).join('');
+    const c = document.getElementById('modCount'); if (c) c.textContent = ACTM().length + ' módulos';
+  }
+  function paint() {
+    if (!el) return;
+    const cats = [...new Set(MODULES.map(m => m.category))];
+    el.querySelector('.mp-list').innerHTML = cats.map(c => `<div class="mp-cat">${E(c)}</div><div class="mp-grid">${MODULES.filter(m => m.category === c).map(m => `<button type="button" class="mp-it" data-mp="${m.id}" aria-pressed="${sel.has(m.id)}"><span class="mi">${ico(m.icon)}</span><span><b>${E(m.name)}</b><small>${E(m.desc)}</small></span><span class="ck" aria-hidden="true">✓</span></button>`).join('')}</div>`).join('');
+    const n = sel.size;
+    el.querySelector('.cnt').textContent = n + ' de ' + MODULES.length + ' selecionados';
+    el.querySelector('[data-mp-save]').disabled = n === 0;
+    el.querySelector('.mp-warn').hidden = n !== 0;
+  }
+  function close() { if (el) { el.remove(); el = null; document.documentElement.style.overflow = ''; } }
+  function save() {
+    if (!sel.size) return;
+    const ids = MODULES.map(m => m.id).filter(id => sel.has(id));
+    STORE.set(s => {
+      s.profile.modules = ids; s.profile.modulesChosen = true;
+      const fav = (s.profile.favorites || []).filter(id => ids.includes(id));
+      s.profile.favorites = fav.length ? fav : ids.slice(0, 3);
+    });
+    close(); refreshChrome(); ROUTER.render();
+    UI.toast(first ? 'Pronto! Você pode mudar isso em Avatar → Meus módulos.' : 'Módulos atualizados.');
+    first = false;
+  }
+  function open(isFirst) {
+    if (el) return;
+    const st = STORE.get(), p = st.profile; first = !!isFirst;
+    sel = new Set(p.modulesChosen ? p.modules : MODULES.filter(m => ESS0.includes(m.id) || hasData(m)).map(m => m.id));
+    el = document.createElement('div'); el.className = 'mp'; el.id = 'modpick'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mpT');
+    const nome = p.name ? E(String(p.name).split(' ')[0]) : '';
+    el.innerHTML = `<div class="mp-in"><div class="eyebrow">${first ? 'Bem-vindo' + (nome ? ', ' + nome : '') : 'Perfil'}</div><h1 id="mpT">${first ? 'Quais módulos você quer usar?' : 'Meus módulos'}</h1><p class="mp-sub">${first ? 'Escolha o que faz sentido para você. Dá para mudar quando quiser em Avatar → Meus módulos. Desativar um módulo só o esconde: seus dados continuam guardados.' : 'Ative os módulos que quer ver no seu perfil e desative os que não quer. Os dados de módulos desativados continuam guardados.'}</p><div class="mp-tools"><button type="button" class="secondary sm" data-mp-all>Selecionar todos</button><button type="button" class="secondary sm" data-mp-none>Limpar</button><button type="button" class="secondary sm" data-mp-ess>Só o essencial</button></div><div class="mp-warn" hidden>Escolha pelo menos um módulo.</div><div class="mp-list"></div></div><div class="mp-bar"><span class="cnt" aria-live="polite"></span><span class="grp">${first ? '' : '<button type="button" class="secondary" data-mp-cancel>Cancelar</button>'}<button type="button" class="primary" data-mp-save>${first ? 'Continuar' : 'Salvar'}</button></span></div>`;
+    el.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.mp) { sel.has(t.dataset.mp) ? sel.delete(t.dataset.mp) : sel.add(t.dataset.mp); const y = el.scrollTop; paint(); el.scrollTop = y; const b = el.querySelector(`[data-mp="${t.dataset.mp}"]`); if (b) b.focus({ preventScroll: true }); }
+      else if ('mpAll' in t.dataset) { sel = new Set(MODULES.map(m => m.id)); paint(); }
+      else if ('mpNone' in t.dataset) { sel = new Set(); paint(); }
+      else if ('mpEss' in t.dataset) { sel = new Set(ESS0); paint(); }
+      else if ('mpSave' in t.dataset) save();
+      else if ('mpCancel' in t.dataset) close();
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape' && !first) { e.stopPropagation(); close(); } });
+    document.body.appendChild(el); document.documentElement.style.overflow = 'hidden'; paint();
+    const h = el.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  }
+  /* chamada a cada render e depois do login: abre na primeira vez; fecha se a nuvem trouxe a escolha já feita */
+  function sync() {
+    const p = STORE.get().profile;
+    if (el && first && p.modulesChosen) { close(); refreshChrome(); return; }
+    if (!el && !p.modulesChosen && loggedIn()) open(true);
+    if (el) return; refreshChrome();
+  }
+  return { open, sync, refreshChrome };
+})();
+ACTIONS.modpick = () => { UI.close(); MODPICK.open(false); };
+ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules); m.add(d.id); s.profile.modules = [...m]; s.profile.modulesChosen = true; }); MODPICK.refreshChrome(); ROUTER.render(); };
 /* ============ CORRIDA (rastreador de corrida estilo Strava) ============ */
 (function(){
   const R=6371000,rad=x=>x*Math.PI/180,pad=UTIL.pad;
