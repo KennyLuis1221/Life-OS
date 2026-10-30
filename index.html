@@ -375,6 +375,24 @@ button.row:hover{transform:translateX(3px)}
 .wrow .row-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;width:100%}
 .wrow .row-btns button{margin:0;min-height:40px;padding:8px 4px;font-size:13px;line-height:1.2;white-space:nowrap;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
 @media(max-width:380px){.wrow .row-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* treino: arrastar para reordenar + escolher exercício da lista (funciona no celular) */
+.wrow{position:relative}
+.wrow .row-main{padding-right:46px}
+.wdrag{position:absolute;top:6px;right:6px;width:40px;height:40px;display:grid;place-items:center;padding:0;margin:0;border-radius:10px;background:transparent;color:var(--muted);border:1px solid transparent;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.wdrag:hover,.wdrag:focus-visible{background:var(--panel2);color:var(--text)}
+.wdrag svg{width:20px;height:20px;pointer-events:none}
+.wrow.is-dragging{z-index:5;box-shadow:0 14px 34px rgba(20,26,40,.28);border-color:var(--accent);transition:none;cursor:grabbing}
+.wrow.is-dragging .wdrag{cursor:grabbing;color:var(--accent);background:var(--accent2)}
+.wrow.is-shifting{transition:transform .18s ease}
+.wlist-dragging,.wlist-dragging *{-webkit-user-select:none;user-select:none}
+.wpick-btn{margin-top:8px}
+.wpick{border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:260px;overflow:auto;margin-top:8px;padding:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.wpick h4{margin:12px 2px 6px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.wpick h4:first-child{margin-top:0}
+.wpick .wchips{display:flex;flex-wrap:wrap;gap:6px}
+.wpick .wchip{min-height:40px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:14px;line-height:1.2}
+.wpick .wchip:active{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-reduced-motion:reduce){.wrow.is-shifting{transition:none}}
 </style>
 <style id="lo-redesign">
 /* Life OS — redesign visual (somente apresentação; nenhuma lógica alterada) */
@@ -762,7 +780,7 @@ const RECOVERY = {
   restart() {
     if (prompt('Isto apaga os dados atuais deste navegador (a cópia salva em lifeos:v2:prev fica). Digite APAGAR para confirmar:') !== 'APAGAR') return;
     try { const r = RECOVERY.raw(); if (r != null) localStorage.setItem(CONFIG.storageKey + ':prev', r); } catch {}
-    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(STORE.emptyMigrated())); } catch {}
+    try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(STORE.emptyMigrated())); localStorage.removeItem(CONFIG.storageKey + ':modpick'); } catch {}
     location.reload();
   },
   show(err) {
@@ -1111,7 +1129,7 @@ const ACTIONS = {
       try { const r = RECOVERY.raw(); if (r != null) localStorage.setItem(CONFIG.storageKey + ':prev', r); } catch {} // cópia de segurança
       // STORE.replace troca o estado EM MEMÓRIA e grava: assim o flush do pagehide não regrava os dados antigos por cima
       if (!STORE.replace(fresh)) { UI.toast('Não foi possível apagar: armazenamento indisponível'); return false; }
-      try { localStorage.removeItem(CONFIG.storageKey + ':run'); } catch {} // corrida em andamento guardada
+      try { localStorage.removeItem(CONFIG.storageKey + ':run'); localStorage.removeItem(CONFIG.storageKey + ':modpick'); } catch {} // corrida em andamento guardada + escolha de módulos
       location.reload();
     }, 'Apagar tudo');
   }
@@ -1621,26 +1639,38 @@ let WSEL=null;const wsel=()=>WSEL===null?String(wd(T0())):String(WSEL);
 const wdn=d=>(DAYS.find(x=>x[0]===String(d))||['','Dia'])[1];
 const lastOf=(st,n)=>sortBy(st.workout.sessions.filter(x=>String(x.title).toLowerCase()===String(n).toLowerCase()),tdate,1)[0];
 const wbtn=(a,d,id,l)=>`<button type="button" class="ghost sm" data-action="${a}" data-d="${d}" data-id="${E(id)}">${l}</button>`;
+const WGRIP='<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></g></svg>';
+const wgrip=(d,e)=>`<button type="button" class="wdrag" data-d="${d}" data-id="${E(e.id)}" aria-label="Mudar a ordem de ${E(e.name)}: segure e arraste, ou use as setas para cima e para baixo" title="Segure e arraste para mudar a ordem">${WGRIP}</button>`;
 const wtab=st=>{
   const sel=wsel(),T=T0(),P=WD.get(st,sel),dt=wdate(sel),isT=sel===String(wd(T)),fut=wfut(sel);
   const chips=DAYS.map(([k,l])=>{const n=WD.get(st,k).ex.length;return `<button type="button" class="wday${k===sel?' on':''}" data-action="wsel" data-d="${k}" aria-pressed="${k===sel}" aria-label="${l}, ${n?n+' exercícios':'descanso'}"><b>${l.slice(0,3)}</b><small>${n?n+' ex.':'—'}</small>${String(wd(T))===k?'<i class="wtoday"></i>':''}</button>`}).join('');
   const isDone=n=>fut?null:st.workout.sessions.find(x=>tdate(x)===dt&&String(x.title).toLowerCase()===String(n).toLowerCase());
   const nd=P.ex.filter(e=>isDone(e.name)).length,u=WUNIT();
-  const rows=P.ex.map(e=>{const s=isDone(e.name),l=lastOf(st,e.name);return `<div class="row wrow${s?' is-done':''}"><div class="row-main"><div><div class="row-title">${E(e.name)}${s?' '+UI.badge('Feito','ok'):''}</div><div class="row-meta">${wplan(e,u)}${e.group?' · '+E(e.group):''}${l&&+l.load&&+l.load!==+e.load?' · última carga '+WU(l.load,u)+' '+u:''}</div></div></div><div class="row-btns">${s?wbtn('wundo',sel,s.id,'Desfazer'):wbtn('wlog',sel,e.id,'Registrar')}${wbtn('wedit',sel,e.id,'Editar')}${wbtn('wswap',sel,e.id,'Trocar')}${wbtn('wrem',sel,e.id,'Remover')}</div></div>`}).join('');
+  const rows=P.ex.map(e=>{const s=isDone(e.name),l=lastOf(st,e.name);return `<div class="row wrow${s?' is-done':''}" data-d="${sel}" data-id="${E(e.id)}">${P.ex.length>1?wgrip(sel,e):''}<div class="row-main"><div><div class="row-title">${E(e.name)}${s?' '+UI.badge('Feito','ok'):''}${e.group?' '+UI.badge(e.group):''}</div><div class="row-meta">${wplan(e,u)}${l&&+l.load&&+l.load!==+e.load?' · última carga '+WU(l.load,u)+' '+u:''}</div></div></div><div class="row-btns">${s?wbtn('wundo',sel,s.id,'Desfazer'):wbtn('wlog',sel,e.id,'Registrar')}${wbtn('wedit',sel,e.id,'Editar')}${wbtn('wswap',sel,e.id,'Trocar')}${wbtn('wrem',sel,e.id,'Remover')}</div></div>`}).join('');
   const body=P.ex.length
     ?UI.progress(Math.round(100*nd/P.ex.length),'Exercícios feitos')+`<p class="module-sum">${nd} de ${P.ex.length} feito(s) ${isT?'hoje':fut?'(dia ainda não chegou)':'em '+dbr(dt)}</p><div class="list">${rows}</div><div class="btns" style="margin-top:12px"><button type="button" class="secondary sm" data-action="wcopy" data-d="${sel}">Copiar treino</button> <button type="button" class="secondary sm" data-action="wname" data-d="${sel}">Nomear treino</button> <button type="button" class="secondary sm" data-action="wclear" data-d="${sel}">Limpar dia</button> <button type="button" class="secondary sm" data-action="cadd" data-k="wgen">Gerar treino</button></div>`
     :UI.empty('Dia livre. Adicione exercícios ou gere um treino pronto.',`<div class="btns">${addBtn('wex','Adicionar exercício')} <button type="button" class="secondary" data-action="cadd" data-k="wgen">Gerar treino</button></div>`);
   return `<div class="wdays" role="group" aria-label="Dia da semana">${chips}</div>`+box(E(wdn(sel))+(isT?' · hoje':'')+(P.title?' — '+E(P.title):''),body,P.ex.length?'wex':'','Adicionar exercício');
 };
+const WGROUPS=[...Object.keys(WLIB),'Cardio','Corpo todo','Antebraço','Trapézio','Lombar','Outra'];
 const wmodal=(title,fields,vals,onOk)=>{
   const o=UI.modal(title,UI.form(fields),onOk);
   Object.entries(vals||{}).forEach(([k,v])=>{const i=o.querySelector('[name='+k+']');if(i&&v!=null)i.value=v});
   const n=o.querySelector('[name=name]');
-  if(n){n.setAttribute('list','wexlib');o.querySelector('.lo-form').insertAdjacentHTML('beforeend','<datalist id="wexlib">'+Object.values(WLIB).flat().map(x=>`<option value="${E(x)}">`).join('')+'</datalist>')}
+  if(n){
+    /* o <datalist> (setinha) não abre no celular: aqui vai um botão + lista própria, tocável */
+    const fld=n.closest('.field'),gs=o.querySelector('[name=group]');
+    fld.insertAdjacentHTML('beforeend','<button type="button" class="secondary sm wpick-btn" aria-expanded="false" aria-controls="wpick">Escolher da lista ▾</button><div class="wpick" id="wpick" hidden>'+Object.entries(WLIB).map(([g,L])=>`<h4>${E(g)}</h4><div class="wchips">${L.map(x=>`<button type="button" class="wchip" data-g="${E(g)}" data-n="${E(x)}">${E(x)}</button>`).join('')}</div>`).join('')+'</div>');
+    const btn=fld.querySelector('.wpick-btn'),pk=fld.querySelector('.wpick');
+    const setOpen=op=>{pk.hidden=!op;btn.setAttribute('aria-expanded',String(op));btn.textContent=op?'Fechar lista ▴':'Escolher da lista ▾';if(op)pk.scrollTop=0};
+    btn.addEventListener('click',()=>setOpen(pk.hidden));
+    pk.addEventListener('click',e=>{const b=e.target.closest('.wchip');if(!b)return;n.value=b.dataset.n;if(gs)gs.value=b.dataset.g;setOpen(false);n.dispatchEvent(new Event('input',{bubbles:true}))});
+    if(matchMedia('(pointer:coarse)').matches&&document.activeElement===n)n.blur(); /* no celular não abre o teclado sozinho */
+  }
   o.validate();return o;
 };
 const wfind=(s,d,id)=>{const D=WD.ensure(s,d);return[D,D.ex.findIndex(e=>e.id===id)]};
-const WEXF=[['name','Exercício','text'],['sets','Séries','number'],['rp','Repetições (ex.: 12 ou 8-12)','text'],['load','Carga (kg)','number'],['kind','Tipo (define o que será registrado)','select',[['','Automático (pelo nome)'],['forca','Musculação / resistência'],['aero','Aeróbico (distância e duração)'],['tempo','Tempo sustentado (prancha etc.)']]]];
+const WEXF=[['name','Exercício','text'],['group','Área que o exercício treina','select',[['','Automática (pelo nome)'],...WGROUPS.map(g=>[g,g])]],['sets','Séries','number'],['rp','Repetições (ex.: 12 ou 8-12)','text'],['load','Carga (kg)','number'],['kind','Tipo (define o que será registrado)','select',[['','Automático (pelo nome)'],['forca','Musculação / resistência'],['aero','Aeróbico (distância e duração)'],['tempo','Tempo sustentado (prancha etc.)']]]];
 ACTIONS.wsel=d=>{WSEL=d.d;ROUTER.render()};
 ACTIONS.wcopy=d=>{const st=STORE.get(),P=WD.get(st,d.d);if(!P.ex.length)return;
   const opts=DAYS.filter(([k])=>k!==String(d.d)).map(([k,l])=>{const n=WD.get(st,k).ex.length;return `<label style="display:flex;align-items:center;gap:10px;padding:8px 0"><input type="checkbox" class="wcp" value="${k}"> <span>${l}${n?' — já tem '+n+' exercício(s)':' — dia livre'}</span></label>`}).join('');
@@ -1654,16 +1684,83 @@ ACTIONS.wcopy=d=>{const st=STORE.get(),P=WD.get(st,d.d);if(!P.ex.length)return;
     if(!n){UI.toast('Nada copiado: esses exercícios já estão nos dias escolhidos');return}
     UI.toast('Treino copiado para '+days.length+' dia(s) ('+n+' exercício(s))',()=>{STORE.set(s=>{Object.keys(added).forEach(k=>{const D=WD.ensure(s,k);D.ex=D.ex.filter(e=>!added[k].includes(e.id))})});ROUTER.render()});
   })};
-ACTIONS.wadd=()=>{const d=wsel();wmodal('Adicionar exercício — '+wdn(d),WEXF,{sets:'3',rp:'10'},o=>{const v=UI.read(o);STORE.set(s=>{WD.ensure(s,d).ex.push({id:UTIL.uid(),name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:wgroup(v.name),kind:v.kind||''})});ROUTER.render();UI.toast('Exercício adicionado')})};
-ACTIONS.wedit=d=>{const e=WD.get(STORE.get(),d.d).ex.find(x=>x.id===d.id);if(!e)return;wmodal('Editar exercício',WEXF,{name:e.name,sets:e.sets,rp:e.reps,load:+e.load||'',kind:e.kind||''},o=>{const v=UI.read(o);STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i<0)return;Object.assign(D.ex[i],{name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:wgroup(v.name)||D.ex[i].group||'',kind:v.kind||''})});ROUTER.render();UI.toast('Salvo')})};
+ACTIONS.wadd=()=>{const d=wsel();wmodal('Adicionar exercício — '+wdn(d),WEXF,{sets:'3',rp:'10'},o=>{const v=UI.read(o);STORE.set(s=>{WD.ensure(s,d).ex.push({id:UTIL.uid(),name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:v.group||wgroup(v.name),kind:v.kind||''})});ROUTER.render();UI.toast('Exercício adicionado')})};
+ACTIONS.wedit=d=>{const e=WD.get(STORE.get(),d.d).ex.find(x=>x.id===d.id);if(!e)return;wmodal('Editar exercício',WEXF,{name:e.name,group:(e.group&&e.group!==wgroup(e.name))?e.group:'',sets:e.sets,rp:e.reps,load:+e.load||'',kind:e.kind||''},o=>{const v=UI.read(o);STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i<0)return;Object.assign(D.ex[i],{name:v.name,sets:UTIL.num(v.sets)||3,reps:v.rp||'10',load:UTIL.num(v.load)||0,group:v.group||wgroup(v.name)||'',kind:v.kind||''})});ROUTER.render();UI.toast('Salvo')})};
 ACTIONS.wrem=d=>{let rem=null,idx=-1;STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i<0)return;idx=i;rem=D.ex.splice(i,1)[0]});if(!rem)return;ROUTER.render();UI.toast('Exercício removido',()=>{STORE.set(s=>{const D=WD.ensure(s,d.d);D.ex.splice(Math.min(idx,D.ex.length),0,rem)});ROUTER.render()})};
-ACTIONS.wswap=d=>{const P=WD.get(STORE.get(),d.d),e=P.ex.find(x=>x.id===d.id);if(!e)return;const g=e.group||wgroup(e.name);if(!g){ACTIONS.wedit(d);return}const alt=WLIB[g].filter(n=>!P.ex.some(x=>x.name===n));if(!alt.length){UI.toast('Sem outra opção de '+g+'. Use Editar para escolher.');return}const nn=alt[Math.floor(Math.random()*alt.length)],old=e.name;STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0){D.ex[i].name=nn;D.ex[i].group=g}});ROUTER.render();UI.toast(old+' → '+nn,()=>{STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0)D.ex[i].name=old});ROUTER.render()})};
+ACTIONS.wswap=d=>{const P=WD.get(STORE.get(),d.d),e=P.ex.find(x=>x.id===d.id);if(!e)return;const g=e.group||wgroup(e.name);if(!g||!WLIB[g]){ACTIONS.wedit(d);return}const alt=WLIB[g].filter(n=>!P.ex.some(x=>x.name===n));if(!alt.length){UI.toast('Sem outra opção de '+g+'. Use Editar para escolher.');return}const nn=alt[Math.floor(Math.random()*alt.length)],old=e.name;STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0){D.ex[i].name=nn;D.ex[i].group=g}});ROUTER.render();UI.toast(old+' → '+nn,()=>{STORE.set(s=>{const[D,i]=wfind(s,d.d,d.id);if(i>=0)D.ex[i].name=old});ROUTER.render()})};
 ACTIONS.wlog=d=>{const st=STORE.get(),e=WD.get(st,d.d).ex.find(x=>x.id===d.id);if(!e)return;const dt=wdate(d.d),nm=String(e.name).toLowerCase();if(st.workout.sessions.some(x=>tdate(x)===dt&&String(x.title).toLowerCase()===nm))return;const l=lastOf(st,e.name),k=e.kind||wkindName(e.name),id=UTIL.uid(),t=UTIL.nowISO(),rec={id,createdAt:t,updatedAt:t,title:e.name,date:dt,kind:k,note:'',dayKey:d.d,exId:e.id};if(k==='forca'||k==='outro'){rec.sets=+e.sets||3;rec.reps=parseInt(e.reps)||10;rec.load=+e.load>0?+e.load:(l&&+l.load>0?+l.load:0)}else if(k==='tempo')rec.sets=+e.sets||3;STORE.set(s=>{const[D,xi]=wfind(s,d.d,e.id);if(xi>=0)D.ex[xi].kind=k;s.workout.sessions.push(rec)});ROUTER.render();UI.toast('Registrado: '+e.name,()=>{STORE.set(s=>{s.workout.sessions=s.workout.sessions.filter(x=>x.id!==id)});ROUTER.render()});GAME.afterSave('workout.sessions',id,false)};
 ACTIONS.wundo=d=>ACTIONS.cdel({k:'sess',id:d.id});
 ACTIONS.wname=d=>{const P=WD.get(STORE.get(),d.d);wmodal('Nome do treino',[['title','Nome (ex.: Treino A — Peito e tríceps)','text']],{title:P.title},o=>{const v=UI.read(o);STORE.set(s=>{WD.ensure(s,d.d).title=v.title});ROUTER.render()})};
 ACTIONS.wclear=d=>{const prev=JSON.stringify(WD.get(STORE.get(),d.d));STORE.set(s=>{const D=WD.ensure(s,d.d);D.title='';D.ex=[]});ROUTER.render();UI.toast('Dia limpo',()=>{STORE.set(s=>{s.workout.days[d.d]=JSON.parse(prev)});ROUTER.render()})};
 ACTIONS.wgen=()=>{const st=STORE.get(),has=Object.values(st.workout.days||{}).some(x=>x&&x.ex&&x.ex.length)||st.workout.templates.length>0;const o=wmodal('Gerar treino',[['lv','Nível','select',[['ini','Iniciante'],['int','Intermediário'],['avc','Avançado']]],['sp','Tipo de treino','select',Object.entries(WSPLITS).map(([k,v])=>[k,v.n])],['nd','Dias por semana','select',[2,3,4,5,6].map(n=>[String(n),n+' dias'])]],{nd:'3'},o=>{const v=UI.read(o),nd=+v.nd||3,days=wgenPlan(v.lv,v.sp,nd),prev=JSON.stringify(STORE.get().workout.days||{});STORE.set(s=>{const all={};[1,2,3,4,5,6,0].forEach(k=>{all[String(k)]=days[String(k)]||{title:'',ex:[]}});s.workout.days=all});WSEL=String((WDAYS_N[nd]||WDAYS_N[3])[0]);ROUTER.render();UI.toast('Treino gerado',()=>{STORE.set(s=>{s.workout.days=JSON.parse(prev)});ROUTER.render()})});if(has)o.querySelector('.lo-form').insertAdjacentHTML('beforeend','<p class="help">Isso substitui o plano atual (dá para desfazer logo depois).</p>')};
 
+
+/* ===== TREINO · reordenar exercícios: segure no cantinho (⋮⋮) e arraste; no teclado, ↑/↓ no botão ===== */
+const wReorder=(day,id,to)=>{
+  let before=null,changed=false;
+  STORE.set(s=>{const D=WD.ensure(s,day),i=D.ex.findIndex(e=>e.id===id);if(i<0)return;const t=Math.max(0,Math.min(D.ex.length-1,to));if(t===i)return;before=D.ex.map(e=>e.id);const[x]=D.ex.splice(i,1);D.ex.splice(t,0,x);changed=true});
+  if(!changed)return false;
+  ROUTER.render();
+  UI.toast('Ordem alterada',()=>{STORE.set(s=>{const D=WD.ensure(s,day),m=new Map(D.ex.map(e=>[e.id,e])),back=before.map(i=>m.get(i)).filter(Boolean);D.ex.forEach(e=>{if(!before.includes(e.id))back.push(e)});D.ex=back});ROUTER.render()});
+  return true;
+};
+(function(){
+  let dr=null;
+  const rowsOf=l=>[...l.children].filter(c=>c.classList&&c.classList.contains('wrow'));
+  const scroller=el=>{for(let p=el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+1)return p}return null};
+  const pos=()=>dr.sc?dr.sc.scrollTop:window.scrollY;
+  const upd=()=>{
+    if(!dr)return;
+    const dy=(dr.y-dr.startY)+(pos()-dr.startPos);
+    dr.row.style.transform='translateY('+dy+'px)';
+    const cy=dr.tops[dr.from]+dr.hs[dr.from]/2+dy;let to=dr.from;
+    dr.tops.forEach((t,i)=>{if(i===dr.from)return;const c=t+dr.hs[i]/2;if(i>dr.from&&cy>c)to=Math.max(to,i);if(i<dr.from&&cy<c)to=Math.min(to,i)});
+    dr.to=to;const sh=dr.hs[dr.from]+dr.gap;
+    dr.rows.forEach((r,i)=>{if(i===dr.from)return;let t=0;if(to>dr.from&&i>dr.from&&i<=to)t=-sh;else if(to<dr.from&&i<dr.from&&i>=to)t=sh;r.style.transform=t?'translateY('+t+'px)':''});
+  };
+  const tick=()=>{
+    if(!dr)return;
+    const top=dr.sc?dr.sc.getBoundingClientRect().top:0,bot=dr.sc?dr.sc.getBoundingClientRect().bottom:window.innerHeight,z=70;let v=0;
+    if(dr.y<top+z)v=-Math.min(18,Math.ceil((top+z-dr.y)/5));else if(dr.y>bot-z)v=Math.min(18,Math.ceil((dr.y-(bot-z))/5));
+    if(v){if(dr.sc)dr.sc.scrollTop+=v;else window.scrollBy(0,v);upd()}
+    dr.raf=requestAnimationFrame(tick);
+  };
+  document.addEventListener('pointerdown',e=>{
+    const h=e.target.closest&&e.target.closest('.wdrag');
+    if(!h||dr||(e.pointerType==='mouse'&&e.button!==0))return;
+    const row=h.closest('.wrow'),list=row&&row.parentNode;if(!list)return;
+    const rows=rowsOf(list),from=rows.indexOf(row);if(from<0||rows.length<2)return;
+    e.preventDefault();
+    try{h.setPointerCapture(e.pointerId)}catch{}
+    const sc=scroller(list),p0=sc?sc.scrollTop:window.scrollY,rc=rows.map(r=>r.getBoundingClientRect());
+    dr={h,row,rows,from,to:from,sc,pid:e.pointerId,day:h.dataset.d,id:h.dataset.id,startY:e.clientY,y:e.clientY,startPos:p0,
+      tops:rc.map(r=>r.top+p0),hs:rc.map(r=>r.height),gap:from<rows.length-1?Math.max(0,rc[from+1].top-rc[from].bottom):Math.max(0,rc[from].top-rc[from-1].bottom),raf:0};
+    row.classList.add('is-dragging');rows.forEach(r=>{if(r!==row)r.classList.add('is-shifting')});
+    document.documentElement.classList.add('wlist-dragging');
+    if(navigator.vibrate){try{navigator.vibrate(12)}catch{}}
+    dr.raf=requestAnimationFrame(tick);
+  },{passive:false});
+  document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.pid)return;e.preventDefault();dr.y=e.clientY;upd()},{passive:false});
+  const end=(e,cancel)=>{
+    if(!dr||e.pointerId!==dr.pid)return;
+    cancelAnimationFrame(dr.raf);const d=dr;dr=null;
+    try{d.h.releasePointerCapture(d.pid)}catch{}
+    document.documentElement.classList.remove('wlist-dragging');
+    d.rows.forEach(r=>{r.classList.remove('is-dragging','is-shifting');r.style.transform=''});
+    if(!cancel&&d.row.isConnected&&d.to!==d.from)wReorder(d.day,d.id,d.to);
+  };
+  document.addEventListener('pointerup',e=>end(e,false));
+  document.addEventListener('pointercancel',e=>end(e,true));
+  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.wdrag'))e.preventDefault()});
+  document.addEventListener('keydown',e=>{
+    const h=e.target.closest&&e.target.closest('.wdrag');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    e.preventDefault();
+    const row=h.closest('.wrow'),rows=rowsOf(row.parentNode),i=rows.indexOf(row),t=i+(e.key==='ArrowUp'?-1:1);
+    if(t<0||t>=rows.length)return;
+    const id=h.dataset.id;
+    if(wReorder(h.dataset.d,id,t))requestAnimationFrame(()=>{const nh=[...document.querySelectorAll('.wdrag')].find(x=>x.dataset.id===id);if(nh)nh.focus()});
+  });
+})();
 
 /* ===== TREINO · Evolução geral do treino (substitui os antigos painéis separados de carga, 1RM, volume e frequência) ===== */
 const WPROG={ex:'',m:'',p:'90'};
@@ -2809,6 +2906,12 @@ const LO3=(()=>{
 const MODPICK = (() => {
   const ESS0 = ['rotina', 'finance', 'goals'];
   let sel = new Set(), first = false, el = null;
+  /* Marca neste aparelho que a escolha já foi feita (e quais módulos). Se um estado antigo vindo da nuvem/outra aba
+     trouxer "ainda não escolhido", a escolha é restaurada em silêncio em vez de mostrar a tela de novo. */
+  const FK = CONFIG.storageKey + ':modpick';
+  const readF = () => { try { const o = JSON.parse(localStorage.getItem(FK)); return o && Array.isArray(o.modules) ? o : null; } catch { return null; } };
+  let lastF = '';
+  const writeF = ids => { const t = JSON.stringify({ chosen: true, modules: ids }); if (t === lastF) return; lastF = t; try { localStorage.setItem(FK, t); } catch {} };
   const hasData = m => { try { const st = STORE.get(); return m.lists.some(l => (at(st, l.path) || []).length); } catch { return false; } };
   const loggedIn = () => { const st = STORE.get(); return !!st.profile.name && !document.getElementById('login') && !st.profile.loggedOut; };
   function refreshChrome() {
@@ -2835,7 +2938,7 @@ const MODPICK = (() => {
       const fav = (s.profile.favorites || []).filter(id => ids.includes(id));
       s.profile.favorites = fav.length ? fav : ids.slice(0, 3);
     });
-    close(); refreshChrome(); ROUTER.render();
+    writeF(ids); close(); refreshChrome(); ROUTER.render();
     UI.toast(first ? 'Pronto! Você pode mudar isso em Avatar → Meus módulos.' : 'Módulos atualizados.');
     first = false;
   }
@@ -2862,8 +2965,16 @@ const MODPICK = (() => {
   /* chamada a cada render e depois do login: abre na primeira vez; fecha se a nuvem trouxe a escolha já feita */
   function sync() {
     const p = STORE.get().profile;
+    if (p.modulesChosen) writeF(Array.isArray(p.modules) ? p.modules : []);
     if (el && first && p.modulesChosen) { close(); refreshChrome(); return; }
-    if (!el && !p.modulesChosen && loggedIn()) open(true);
+    if (!el && !p.modulesChosen) {
+      const f = readF(), ids = f ? MODULES.map(m => m.id).filter(id => f.modules.includes(id)) : [];
+      if (ids.length) {
+        STORE.set(s => { s.profile.modules = ids; s.profile.modulesChosen = true; const fav = (s.profile.favorites || []).filter(id => ids.includes(id)); s.profile.favorites = fav.length ? fav : ids.slice(0, 3); });
+        refreshChrome(); return;
+      }
+      if (loggedIn()) open(true);
+    }
     if (el) return; refreshChrome();
   }
   return { open, sync, refreshChrome };
@@ -3542,7 +3653,7 @@ const CLOUD = {
   },
   async signOut() { try { await CLOUD.api('/auth/v1/logout', { method: 'POST', headers: JSON_H, body: '{}' }); } catch {} CLOUD.saveSess(null); },
   wipeLocal() {
-    try { [CONFIG.storageKey, CONFIG.storageKey + ':prev', CONFIG.storageKey + ':corrupt', SYNC.MK, SYNC.BK, 'lifeos-cloud-prev', CLOUD.SK].forEach(k => localStorage.removeItem(k)); } catch {}
+    try { [CONFIG.storageKey, CONFIG.storageKey + ':prev', CONFIG.storageKey + ':corrupt', CONFIG.storageKey + ':modpick', SYNC.MK, SYNC.BK, 'lifeos-cloud-prev', CLOUD.SK].forEach(k => localStorage.removeItem(k)); } catch {}
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(STORE.emptyMigrated())); } catch {} // vazio e "já migrado": não relê chaves antigas
     try { if (window.caches) caches.delete('lifeos-fotos'); } catch {}
     CLOUD.sess = null;
