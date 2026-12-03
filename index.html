@@ -465,6 +465,17 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .lo-box{animation-duration:.18s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 ::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+@media (min-width:768px) and (min-height:540px){
+  #login .lo-box{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr);gap:32px;align-items:center;width:min(740px,100%);padding:36px}
+  #login .lg-brand{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-right:32px;border-right:1px solid #37383e}
+}
+@media (max-width:767px){
+  #login .lo-box{padding:24px 20px}
+  #login .lg-brand .lm{width:64px;height:64px}
+  #login .lg-brand strong{font-size:32px}
+  #login .lg-link{min-height:44px}
+}
 </style>
 </head>
 <body>
