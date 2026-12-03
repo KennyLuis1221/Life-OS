@@ -167,7 +167,7 @@ body{background:radial-gradient(800px 420px at 0 0,rgba(109,94,252,.07),transpar
 .hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .hh h1{margin:0;font-size:26px}.hh .chip{font-size:12px;background:var(--accent2);color:var(--accent-text,var(--accent));padding:5px 12px;border-radius:999px}
 .hs{display:flex;justify-content:space-between;gap:6px;margin-bottom:14px}
-.hs button{background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-height:0}
+.hs button{min-width:0;padding-inline:0;background:transparent;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-height:0}
 .hs .hb{width:46px;height:46px;border-radius:50%;background:var(--accent2);color:var(--accent-text,var(--accent));display:grid;place-items:center}
 .hg{background:var(--accent2);border-radius:18px;padding:14px 16px;margin-bottom:14px}
 .hg b{display:block;font-size:15px;color:var(--accent-text,var(--accent))}.hg span{font-size:13px;color:var(--muted)}
@@ -504,7 +504,7 @@ const CONFIG = {
   moduleIds: ['rotina','finance','saude','goals','treino','dieta','leitura','estudos','carreira','casa','beleza','viagens','relacionamentos','pet','foco','detox']
 };
 
-const BUILD_ID = '20261021-151005'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
+const BUILD_ID = '20261203-141354'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
 
 /* ============ SUPABASE ============
    Preencha no final da configuração (veja o LEIA-ME). Use SÓ a chave pública (anon / publishable).
@@ -4162,9 +4162,10 @@ const UPD = {
       UPD.setState({ to: target, auto: auto ? target : prev.auto, n: UPD.count(), tries: (prev.tries || 0) + 1, t: Date.now() });
       /* 2) pede o service worker novo e espera ele assumir; 3) renova a cópia do HTML */
       if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        if (hard) { for (const r of regs) { try { await r.unregister(); } catch {} } try { for (const k of await caches.keys()) if (k.startsWith('lifeos-shell-')) await caches.delete(k); } catch {} }
-        else { const reg = regs[0]; if (reg) { await reg.update().catch(() => {}); if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); await UPD.untilActive(reg); } }
+        const scope = new URL('./', location.href).href;
+        const reg = await navigator.serviceWorker.getRegistration(scope);
+        if (hard) { if (reg?.scope === scope) await reg.unregister(); try { for (const k of await caches.keys()) if (k.startsWith('lifeos-shell-')) await caches.delete(k); } catch {} }
+        else { if (reg?.scope === scope) { await reg.update().catch(() => {}); if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); await UPD.untilActive(reg); } }
       }
       try { await fetch(location.pathname + location.search, { cache: 'reload' }); } catch {}
       /* 4) recarrega de forma controlada */
