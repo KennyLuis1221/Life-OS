@@ -1,6 +1,6 @@
 /* Life OS — service worker.
    BUILD é carimbado por publicar.js e precisa mudar a cada publicação: é isso que faz o navegador instalar a versão nova. */
-const BUILD = '20261203-141354';
+const BUILD = '20261203-142308';
 const SHELL = 'lifeos-shell-' + BUILD;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 
