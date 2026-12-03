@@ -1,6 +1,6 @@
 /* Life OS — service worker.
    BUILD é carimbado por publicar.js e precisa mudar a cada publicação: é isso que faz o navegador instalar a versão nova. */
-const BUILD = '20261020-120000';
+const BUILD = '20261203-142308';
 const SHELL = 'lifeos-shell-' + BUILD;
 const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png'];
 
@@ -30,7 +30,8 @@ async function netFirst(req) {
     if (r && r.ok) { const c = await caches.open(SHELL); c.put('./index.html', r.clone()); }
     return r;
   } catch {
-    return (await caches.match('./index.html')) || (await caches.match(req, { ignoreSearch: true })) || Response.error();
+    const cache = await caches.open(SHELL);
+    return (await cache.match('./index.html')) || (await cache.match(req, { ignoreSearch: true })) || Response.error();
   }
 }
 async function swr(req) {
