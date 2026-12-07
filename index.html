@@ -515,7 +515,7 @@ const CONFIG = {
   moduleIds: ['rotina','finance','saude','goals','treino','dieta','leitura','estudos','carreira','casa','beleza','viagens','relacionamentos','pet','foco','detox']
 };
 
-const BUILD_ID = '20261207-000001'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
+const BUILD_ID = '20261207-000002'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
 
 /* ============ SUPABASE ============
    Preencha no final da configuração (veja o LEIA-ME). Use SÓ a chave pública (anon / publishable).
@@ -3146,7 +3146,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   function setCenterBtn(){const b=ov&&ov.querySelector('#rCenter');if(b)b.hidden=lv?lv.follow:true}
   function lvInit(){const box=ov&&ov.querySelector('#rLeaf');if(!box||!hasL())return null;
     if(lv&&lv.box===box)return lv;lvKill();
-    const map=L.map(box,{zoomControl:true,zoomSnap:0.5,preferCanvas:true}).setView([-14.2,-51.9],4);let errs=0;
+    const map=L.map(box,{zoomControl:true,zoomSnap:0.5}).setView([-14.2,-51.9],4);let errs=0;
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
     osm.on('tileerror',()=>{if(++errs===6){map.removeLayer(osm);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap'}).addTo(map)}});
     const cas=L.polyline([],{color:'#fff',weight:10,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(map),
@@ -3204,8 +3204,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   function kaStart(){try{if(!ka.a){const a=new Audio(silentWav());a.loop=true;a.setAttribute('playsinline','');ka.a=a}
     ka.on=true;const p=ka.a.play();if(p&&p.catch)p.catch(()=>{});
     if('mediaSession' in navigator){const ms=navigator.mediaSession;ms.metadata=new MediaMetadata({title:'Corrida em andamento',artist:'Life OS',artwork:kaArt});ms.playbackState='playing';
-      const tg=k=>()=>{const b=ov&&ov.querySelector('#rPause');if(b&&b.dataset.r===k)b.click()};
-      try{ms.setActionHandler('pause',tg('pause'));ms.setActionHandler('play',tg('resume'))}catch{}}}catch{}}
+      try{ms.setActionHandler('pause',()=>changeRunState('pause'));ms.setActionHandler('play',()=>changeRunState('resume'))}catch{}}}catch{}}
   function kaStop(){ka.on=false;try{if(ka.a)ka.a.pause();if('mediaSession' in navigator){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}catch{}}
   function mediaNote(b){try{if(ka.on&&'mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'Corrida em andamento',artist:b,album:'Life OS',artwork:kaArt})}catch{}}
   document.addEventListener('visibilitychange',()=>{if(ka.on&&ka.a&&ka.a.paused){const p=ka.a.play();if(p&&p.catch)p.catch(()=>{})}});
@@ -3227,6 +3226,17 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
     const P=run.pts;while(P.length>1&&P[P.length-1][2]>t0&&!P[P.length-1][3]){run.dist-=seg(P[P.length-2],P[P.length-1]);P.pop()}run.dist=Math.max(run.dist,0);
     run.state='pause';run.auto=true;setPauseBtn();persist();UI.toast('Pausa automática: volte a correr para retomar')}
   function autoResume(){run.seg=Date.now();run.state='run';run.auto=false;run.anc=null;run.st=null;run.go=0;run.win=[];setPauseBtn()}
+  function changeRunState(action){
+    if(!run)return;
+    if(action==='pause' && run.state==='run'){
+      run.active=el();run.seg=null;run.state='pause';
+    }else if(action==='resume' && run.state==='pause'){
+      run.seg=Date.now();run.state='run';run.skip=true;run.kf=null;
+    }else return;
+    run.auto=false;run.anc=null;run.st=null;run.go=0;
+    setPauseBtn();gpsChip();persist();
+    if(ka.on && navigator.mediaSession)navigator.mediaSession.playbackState=run.state==='run'?'playing':'paused';
+  }
   function onFix(pos){
     if(!run||(run.state!=='run'&&!(run.state==='pause'&&run.auto)))return;const c=pos.coords;run.acc=c.accuracy;run.gps=c.accuracy<=20?'good':c.accuracy<=40?'ok':'weak';
     if(!run.pts.length)mapRaw(c.latitude,c.longitude);
@@ -3234,13 +3244,13 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
     if(!(c.accuracy>=0)||c.accuracy>(run.pts.length?KF.maxAcc:KF.firstAcc)){gpsChip();return}
     const acc=Math.max(c.accuracy,3),ts=pos.timestamp>0?pos.timestamp:Date.now(),age=Math.min(Math.max(Date.now()-ts,0),10000),wt=Date.now()-age,m=[c.latitude,c.longitude];let k=run.kf;
     const sp=(typeof c.speed==='number'&&isFinite(c.speed)&&c.speed>=0)?c.speed:null;
-    if(k && !run.skip && wt <= k.t)return;
-    if(k && !run.skip && wt-k.t>10000){
+    if(k && wt <= k.t)return;
+    if(k && wt-k.t>10000){
       if(run.seg && wt>run.seg)run.seg+=wt-Math.max(k.t,run.seg);
-      run.skip=true;
+      run.skip=true;k=null;
       UI.toast('Trecho sem sinal excluído da distância e do tempo de corrida.');
     }
-    if(!k||run.skip){k=run.kf={la:m[0],lo:m[1],v:acc*acc,t:wt};run.anc=null;run.win=[];run.st=null;run.go=0}
+    if(!k){k=run.kf={la:m[0],lo:m[1],v:acc*acc,t:wt};run.anc=null;run.win=[];run.st=null;run.go=0}
     else{
       const dt=Math.max((wt-k.t)/1000,0.3),dm=hav([k.la,k.lo],m);
       if(dm>KF.maxV*dt&&dm>2*acc){gpsChip();return}
@@ -3361,8 +3371,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
     ov.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;
       if(k==='close')tryClose();
       else if(k==='start')start();
-      else if(k==='pause'){if(run.state==='run'){run.active=el();run.seg=null;run.state='pause';run.auto=false;run.anc=null;b.textContent='Retomar';b.dataset.r='resume';gpsChip();persist()}}
-      else if(k==='resume'){const was=run.auto;run.seg=Date.now();run.state='run';run.auto=false;run.anc=null;if(!was)run.skip=true;b.textContent='Pausar';b.dataset.r='pause';gpsChip();persist()}
+      else if(k==='pause'||k==='resume')changeRunState(k);
       else if(k==='finish'){if(run.dist<20&&!confirm('Quase nada foi percorrido. Finalizar mesmo assim?'))return;finish()}
       else if(k==='save'){const r=run.rec;STORE.set(s=>{s.runs=s.runs||[];s.runs.push(r)});clearSaved();if(!xpFor(r))UI.toast('Corrida salva');run=null;idle()}
       else if(k==='discard'){if(confirm('Descartar esta corrida?')){clearSaved();run=null;idle()}}
