@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.kennyluis1221.lifeos",
+  "appName": "Life OS",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true }
+}

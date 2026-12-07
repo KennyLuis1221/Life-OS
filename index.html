@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Life OS">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- Life OS v3.3.10 — Fases 0, 1, 2 e 3 fechadas: estado único lifeos:v2, roteador por hash, eventos por delegação; visual e acessibilidade consolidados; módulos ricos (Rotina/Finanças/Saúde/Metas/Treino/Dieta + Leitura/Estudos/Carreira/Casa/Beleza/Viagens/Relacionamentos/Pet/Foco/Detox). Limpeza: ações sem nomes repetidos, versão única, migração das listas antigas para a lista certa. -->
+<!-- Life OS v3.5.0 — Fases 0, 1, 2 e 3 fechadas: estado único lifeos:v2, roteador por hash, eventos por delegação; visual e acessibilidade consolidados; módulos ricos (Rotina/Finanças/Saúde/Metas/Treino/Dieta + Leitura/Estudos/Carreira/Casa/Beleza/Viagens/Relacionamentos/Pet/Foco/Detox). Limpeza: ações sem nomes repetidos, versão única, migração das listas antigas para a lista certa. -->
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--panel2:#f0f2f5;--text:#15171b;--muted:#6f7580;--line:#e4e7ec;--accent:#6d5efc;--accent2:#edeaff;--good:#1ea774;--warn:#dc8b1f;--danger:#d84f62;--shadow:0 12px 35px rgba(20,26,40,.07);--radius:18px}
 *{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}button,input{font:inherit}button{cursor:pointer;border:0}.app{display:grid;grid-template-columns:265px 1fr;min-height:100vh}.sidebar{background:var(--panel);border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 18px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7e70ff,#5445e8);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 8px 18px rgba(109,94,252,.24)}.brand strong{display:block;font-size:16px}.brand span{font-size:12px;color:var(--muted)}.nav-label{text-transform:uppercase;font-size:10px;letter-spacing:.11em;color:#9aa0a9;padding:12px 10px 7px}.nav{display:flex;flex-direction:column;gap:4px}.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border-radius:12px;background:transparent;color:#444a54;text-align:left}.nav button:hover{background:var(--panel2)}.nav button.active{background:var(--accent2);color:var(--accent);font-weight:650}.icon{width:22px;text-align:center}.sidebar-bottom{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.content{min-width:0}.topbar{height:72px;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:4}.search{width:min(480px,55%);position:relative}.search input{width:100%;background:var(--panel2);border:1px solid transparent;outline:none;border-radius:12px;padding:11px 14px 11px 38px;color:var(--text)}.search input:focus{border-color:#d7d2ff;background:#fff}.search .search-icon{position:absolute;left:13px;top:9px;color:#8d939d}.top-actions{display:flex;align-items:center;gap:8px}.ghost{background:transparent;color:#636a75;padding:9px 11px;border-radius:10px}.ghost:hover{background:var(--panel2)}.avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;background:#171a1f;color:#fff;font-weight:700}.main{padding:28px;max-width:1500px;margin:0 auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:22px}.eyebrow{color:var(--accent);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.08em}.title{font-size:30px;line-height:1.1;margin:4px 0 0}.subtitle{margin:7px 0 0;color:var(--muted);font-size:14px}.primary{background:var(--accent);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;box-shadow:0 8px 18px rgba(109,94,252,.2)}.primary:hover{filter:brightness(.97)}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}.stat{min-height:120px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat-value{font-size:27px;font-weight:800;margin:10px 0 5px}.delta{font-size:12px}.positive{color:var(--good)}.negative{color:var(--danger)}.neutral{color:var(--muted)}.dashboard-grid{grid-template-columns:1.35fr 1fr 1fr}.wide{grid-column:span 2}.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.card-head h3{margin:0;font-size:15px}.card-head a{font-size:12px;color:var(--accent);font-weight:700}.list{display:flex;flex-direction:column;gap:9px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row-main{display:flex;align-items:center;gap:10px;min-width:0}.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}.row-title{font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row-meta{font-size:11px;color:var(--muted);margin-top:3px}.badge{font-size:10px;padding:5px 8px;border-radius:999px;background:var(--panel2);color:#656b75;white-space:nowrap}.progress{height:8px;background:#eceef2;border-radius:999px;overflow:hidden}.progress>span{display:block;height:100%;background:var(--accent);border-radius:inherit}.module-grid{grid-template-columns:repeat(4,minmax(0,1fr));}.module{transition:.18s transform,.18s box-shadow;cursor:pointer}.module:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(20,26,40,.1)}.module-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.module-icon{width:44px;height:44px;border-radius:14px;background:var(--panel2);display:grid;place-items:center;font-size:21px}.module h3{margin:0 0 5px;font-size:14px}.module p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.page{display:none}.page.active{display:block}.day-grid{grid-template-columns:1fr 1.3fr}.timeline{position:relative}.timeline:before{content:"";position:absolute;left:65px;top:4px;bottom:4px;width:2px;background:var(--line)}.time-row{display:grid;grid-template-columns:65px 1fr;gap:16px;margin-bottom:16px;position:relative}.time{font-size:12px;color:var(--muted);padding-top:12px;text-align:right}.event{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}.event:before{content:"";position:absolute;left:-22px;top:15px;width:10px;height:10px;background:var(--accent);border:3px solid var(--bg);border-radius:50%}.event strong{font-size:13px}.event span{display:block;color:var(--muted);font-size:11px;margin-top:5px}.empty{border:1px dashed #cfd4dc;border-radius:14px;padding:30px;text-align:center;color:var(--muted)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.filter{background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:10px;color:#606772}.filter.active{border-color:#c7c1ff;background:var(--accent2);color:var(--accent);font-weight:700}.module-detail{grid-template-columns:1.6fr 1fr}.metric-line{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.metric-line:last-child{border-bottom:0}.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(14,16,22,.46);z-index:20;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex}.modal{width:min(560px,100%);background:var(--panel);border-radius:20px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(10,14,22,.2);padding:20px}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal h2{margin:0;font-size:18px}.form-grid{display:grid;gap:12px;margin:18px 0}.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);outline:none;color:var(--text)}.field textarea{min-height:90px;resize:vertical}.modal-actions{display:flex;justify-content:flex-end;gap:8px}.secondary{background:var(--panel2);color:#555c66;padding:10px 14px;border-radius:11px;font-weight:650}.toast{position:fixed;right:22px;bottom:22px;background:#171a1f;color:#fff;padding:12px 15px;border-radius:12px;font-size:12px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1;transform:none}@media(max-width:900px){.app{grid-template-columns:82px 1fr}.brand div,.nav button span:not(.icon),.nav-label,.sidebar-bottom{display:none}.brand{justify-content:center;padding:4px 0 18px}.nav button{justify-content:center}.module-grid{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.app{display:block}.sidebar{position:fixed;bottom:0;left:0;right:0;top:auto;height:67px;border-right:0;border-top:1px solid var(--line);z-index:10;padding:7px;background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}.brand,.nav-label,.sidebar-bottom{display:none}.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.nav button{padding:7px 2px;justify-content:center;flex-direction:column;gap:1px;font-size:9px}.nav button span:not(.icon){display:block!important}.icon{font-size:17px;height:20px}.topbar{padding:0 14px}.search{width:62%}.main{padding:18px 14px 88px}.page-head{align-items:flex-start;flex-direction:column}.stats,.dashboard-grid,.day-grid,.module-detail{grid-template-columns:1fr}.wide{grid-column:auto}.module-grid{grid-template-columns:repeat(2,1fr)}.title{font-size:26px}}
@@ -515,7 +515,7 @@ const CONFIG = {
   moduleIds: ['rotina','finance','saude','goals','treino','dieta','leitura','estudos','carreira','casa','beleza','viagens','relacionamentos','pet','foco','detox']
 };
 
-const BUILD_ID = '20261203-142308'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
+const BUILD_ID = '20261207-000001'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
 
 /* ============ SUPABASE ============
    Preencha no final da configuração (veja o LEIA-ME). Use SÓ a chave pública (anon / publishable).
@@ -934,7 +934,7 @@ const cnt = (a, pred) => a.filter(pred).length;
 const inDays = (d, n) => { if (!d) return false; const x = new Date(d + 'T00:00:00'), t = new Date(UTIL.today() + 'T00:00:00'); const k = (x - t) / 864e5; return k >= -n && k <= 0; };
 const bal = st => st.finance.accounts.reduce((s, a) => s + (a.openingCents || 0), 0) + expandTx(st).filter(t => !t.virt || tdate(t) <= UTIL.today()).reduce((s, t) => s + signed(t), 0);
 const isPend = t => t.paid === '' || t.paid === false;
-const signedRaw = t => t.kind ? (t.kind === 'in' ? 1 : -1) * Math.abs(Math.round(t.cents ?? UTIL.toCents(t.value))) : Math.round(t.cents ?? 0);
+const signedRaw = t => t.kind ? (t.kind === 'in' ? 1 : -1) * Math.abs(Math.round(t.cents ?? UTIL.toCents(t.value))) : Math.min(0, Math.round(t.cents ?? 0));
 const signed = t => isPend(t) ? 0 : signedRaw(t);
 const expandTx = st => { const out = [...st.finance.transactions], cur = UTIL.today().slice(0, 7); st.finance.transactions.forEach(t => { if (t.recurring !== 'monthly' || t.virt) return; const d = tdate(t); if (!d) return; let y = +d.slice(0, 4), m = +d.slice(5, 7); const day = +d.slice(8, 10); for (;;) { m++; if (m > 12) { m = 1; y++; } const ym = y + '-' + String(m).padStart(2, '0'); if (ym > cur) break; out.push({ ...t, virt: true, date: ym + '-' + String(Math.min(day, new Date(y, m, 0).getDate())).padStart(2, '0') }); } }); return out; };
 const ym = () => UTIL.today().slice(0, 7);
@@ -1334,7 +1334,7 @@ RICH.finance=RP('finance',['Visão geral','Lançamentos','Contas','Orçamento','
       `<div class="card"><h3>Evolução do saldo (6 meses)</h3>${SVGL(line)}</div>`+
       `<div class="card"><h3>Receitas × despesas (6 meses)</h3>${SVGB(ch,['var(--good)','var(--danger)'],UTIL.brl)}<p class="module-sum">Verde: receitas · Vermelho: despesas</p></div><div class="card"><h3>Despesas por categoria</h3>${top.length?SVGCAT(top):UI.empty('Sem despesas neste mês.')}</div>`},
   st=>{const A=sortBy(mtx(st,fm()),tdate,1),cats=[...new Set(A.map(t=>t.category||'Sem categoria'))].sort(),F=A.filter(t=>(!FCAT||(t.category||'Sem categoria')===FCAT)&&(!FQ||String(t.title).toLowerCase().includes(FQ)));
-    return mnav()+box('Lançamentos',(A.length?`<div class="toolbar"><input id="fSearch" placeholder="Buscar por descrição" value="${E(FQ)}" style="flex:1;min-width:160px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit"><select id="fCat" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit"><option value="">Todas categorias</option>${cats.map(c=>`<option value="${E(c)}" ${FCAT===c?'selected':''}>${E(c)}</option>`).join('')}</select></div>`:'')+(F.length?`<div class="list">${F.map(t=>RW('tx',t,E(t.title),`${UTIL.brl(signedRaw(t))} · ${E(t.category||'Sem categoria')} · ${UTIL.dateBR(tdate(t))}${ACCNAME(st,t)?' · '+E(ACCNAME(st,t)):''}${isPend(t)?' · '+UI.badge('Pendente','warn'):''}`)).join('')}</div>`:UI.empty(A.length?'Nada encontrado com esse filtro.':'Nenhum lançamento neste mês.',A.length?'':addBtn('tx','Novo lançamento'))),'tx','Novo lançamento')},
+    return mnav()+box('Lançamentos',(A.length?`<div class="toolbar"><input id="fSearch" placeholder="Buscar por descrição" value="${E(FQ)}" style="flex:1;min-width:160px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit"><select id="fCat" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:inherit"><option value="">Todas categorias</option>${cats.map(c=>`<option value="${E(c)}" ${FCAT===c?'selected':''}>${E(c)}</option>`).join('')}</select></div>`:'')+(F.length?`<div class="list">${F.map(t=>RW('tx',t,E(t.title),`${!t.kind&&t.cents>=0?UTIL.brl(t.cents)+' · Classificar tipo':UTIL.brl(signedRaw(t))} · ${E(t.category||'Sem categoria')} · ${UTIL.dateBR(tdate(t))}${ACCNAME(st,t)?' · '+E(ACCNAME(st,t)):''}${isPend(t)?' · '+UI.badge('Pendente','warn'):''}`)).join('')}</div>`:UI.empty(A.length?'Nada encontrado com esse filtro.':'Nenhum lançamento neste mês.',A.length?'':addBtn('tx','Novo lançamento'))),'tx','Novo lançamento')},
   st=>{const As=st.finance.accounts,tot=As.reduce((s,a)=>s+(a.openingCents||0),0);return UI.stats([{label:'Contas cadastradas',value:String(As.length)},{label:'Soma dos saldos iniciais',value:UTIL.brl(tot)}])+TAB('Contas / carteiras','account',As,a=>RW('account',a,E(a.title||a.name),'saldo atual '+UTIL.brl((a.openingCents||0)+expandTx(st).filter(t=>(!t.virt||tdate(t)<=UTIL.today())&&(t.accountId?t.accountId===a.id:String(t.account||'').trim().toLowerCase()===String(a.title||a.name||'').trim().toLowerCase())).reduce((q,t)=>q+signed(t),0))+' · inicial '+UTIL.brl(a.openingCents||0)),'Nova conta')},
   st=>{const B=st.finance.budgets;return mnav()+box('Orçamento por categoria',B.length?`<div class="list">${B.map(b=>{const sp=spent(st,fm(),b.category),p=b.limitCents?Math.round(100*sp/b.limitCents):0;return RW('budget',b,E(b.category),`${UTIL.brl(sp)} de ${UTIL.brl(b.limitCents)} · ${p}%`+bar(p,p<70?'good':p<=100?'warn':'danger'))}).join('')}</div>`:UI.empty('Defina limites por categoria.',addBtn('budget','Novo orçamento')),'budget','Novo orçamento')},
   st=>{const B=sortBy(st.finance.bills,b=>(b.paid?'9':'0')+(b.due||''));return box('Contas a pagar',B.length?`<div class="list">${B.map(b=>RW('bill',b,E(b.title),`${UTIL.brl(b.cents)} · vence ${UTIL.dateBR(b.due)} ${b.paid?UI.badge('Paga','ok'):b.due&&b.due<UTIL.today()?UI.badge('Atrasada','bad'):''}`,'',b.paid?'':`<button type="button" class="secondary sm" data-action="bpay" data-id="${E(b.id)}">Pagar</button>`,b.paid?'is-done':'')).join('')}</div>`:UI.empty('Nenhuma conta cadastrada.',addBtn('bill','Nova conta a pagar')),'bill','Nova conta a pagar')},
@@ -3010,11 +3010,37 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   const dOf=pts=>{let d=0;for(let i=1;i<pts.length;i++)d+=seg(pts[i-1],pts[i]);return d};
   function persist(){if(!run)return;
     if(!run.rec&&!run.pts.length)return;
-    try{const o=run.rec?{v:1,state:'done',rec:run.rec}:{v:1,state:run.state,startedAt:run.startedAt,active:Math.round(el()),kg:run.kg,kgAssumed:run.kgAssumed,pts:run.pts,savedAt:Date.now()};
-      localStorage.setItem(SK,JSON.stringify(o));run.saveT=Date.now()}
+    try{
+      const chunks=run.chunks??= [];
+      // A pausa automática pode retirar pontos recentes. Reutilize só blocos intactos.
+      while(chunks.length && chunks.at(-1).end!==run.pts[chunks.length*128-1])chunks.pop();
+      while(run.pts.length-chunks.length*128>=128){
+        const i=chunks.length*128,key=SK+':pts:'+UTIL.uid();
+        localStorage.setItem(key,JSON.stringify(run.pts.slice(i,i+128)));
+        chunks.push({key,end:run.pts[i+127]});
+      }
+      const pts=run.pts.slice(chunks.length*128);
+      const o=run.rec?{v:2,state:'done',rec:{...run.rec,pts}}:{v:2,state:run.state,startedAt:run.startedAt,active:Math.round(el()),kg:run.kg,kgAssumed:run.kgAssumed,pts,savedAt:Date.now()};
+      o.chunks=chunks.map(c=>c.key);
+      localStorage.setItem(SK,JSON.stringify(o));run.saveT=Date.now();
+    }
     catch{if(!saveWarned){saveWarned=true;UI.toast('Não foi possível guardar a corrida em segurança neste aparelho.')}}}
-  const clearSaved=()=>{try{localStorage.removeItem(SK)}catch{}};
-  function loadSaved(){try{const o=JSON.parse(localStorage.getItem(SK));if(!o||o.v!==1)return null;
+  const clearSaved=()=>{try{
+    localStorage.removeItem(SK);
+    for(const k of Object.keys(localStorage))if(k.startsWith(SK+':pts:'))localStorage.removeItem(k);
+  }catch{}};
+  function loadSaved(){try{const o=JSON.parse(localStorage.getItem(SK));if(!o||![1,2].includes(o.v))return null;
+    if(o.v===2){
+      const target=o.state==='done'?o.rec:o;
+      const full=[];
+      for(const key of o.chunks){
+        if(typeof key!=='string'||!key.startsWith(SK+':pts:'))return null;
+        const chunk=JSON.parse(localStorage.getItem(key));
+        if(!Array.isArray(chunk)||chunk.length!==128)return null;
+        full.push(...chunk);
+      }
+      target.pts=full.concat(target.pts);
+    }
     const okP=a=>Array.isArray(a)&&a.every(p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])&&isFinite(p[2]));
     if(o.state==='done'){const r=o.rec;return r&&okP(r.pts||[])&&isFinite(r.dist)&&isFinite(r.sec)?o:null}
     return(o.state==='run'||o.state==='pause')&&okP(o.pts)&&isFinite(o.active)?o:null}catch{return null}}
@@ -3109,7 +3135,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
     S.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#2f7de1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>${M.map((m,i)=>`<circle cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" r="11" fill="#fff" stroke="#2f7de1" stroke-width="2.5"/><text x="${m[0].toFixed(1)}" y="${(m[1]+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#222" font-family="system-ui,sans-serif">${i+1}</text>`).join('')}<circle cx="${P[0][0].toFixed(1)}" cy="${P[0][1].toFixed(1)}" r="7" fill="#22c55e" stroke="#fff" stroke-width="3"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="9" fill="#5443e6" stroke="#fff" stroke-width="3.5"/></svg>`}
 
   /* ---- mapa real (Leaflet + OpenStreetMap), com o desenho antigo como reserva se a biblioteca não carregar ---- */
-  const LF={css:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css',js:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'};
+  const LF={css:'./vendor/leaflet/leaflet.css',js:'./vendor/leaflet/leaflet.js'};
   let lfP=null,lv=null;
   const hasL=()=>!!(window.L&&L.map);
   function lfLoad(){if(hasL())return Promise.resolve(true);if(lfP)return lfP;
@@ -3150,7 +3176,12 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   const mapBox=inner=>`<div class="rmap"><div class="rmap-in">${inner}</div></div>`;
 
   /* ---- tempo / estado ---- */
-  const el=()=>run?run.active+(run.seg?Date.now()-run.seg:0):0;
+  function el(){
+    if(!run || !run.seg)return run?.active || 0;
+    const now=Date.now(),last=run.kf?.t;
+    const end=last && !run.skip && now-last>10000 ? last : now;
+    return run.active+Math.max(0,end-run.seg);
+  }
   const wake=async()=>{try{if(navigator.wakeLock&&!wl){const l=await navigator.wakeLock.request('screen');wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})}}catch{}};
   const unwake=()=>{try{if(wl)wl.release()}catch{};wl=null};
   const warn=e=>{if(run&&run.state!=='done'){e.preventDefault();e.returnValue=''}};
@@ -3178,8 +3209,8 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   function kaStop(){ka.on=false;try{if(ka.a)ka.a.pause();if('mediaSession' in navigator){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}catch{}}
   function mediaNote(b){try{if(ka.on&&'mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:'Corrida em andamento',artist:b,album:'Life OS',artwork:kaArt})}catch{}}
   document.addEventListener('visibilitychange',()=>{if(ka.on&&ka.a&&ka.a.paused){const p=ka.a.play();if(p&&p.catch)p.catch(()=>{})}});
-  function bg(){if(!run)return;const n=Date.now();if(run.state==='run'&&n-(run.saveT||0)>1000)persist();
-    if(n-(run.nT||0)>15000){run.nT=n;const b=(run.state==='pause'?'Pausada · ':'')+fKm(run.dist)+' km · '+fT(el()/1000);if(ka.on&&'mediaSession' in navigator)mediaNote(b);else runNote(true,b)}}
+  function bg(){if(!run)return;const n=Date.now();if(run.state==='run'&&n-(run.saveT||0)>15000)persist();
+    if(!window.lifeNative&&n-(run.nT||0)>15000){run.nT=n;const b=(run.state==='pause'?'Pausada · ':'')+fKm(run.dist)+' km · '+fT(el()/1000);if(ka.on&&'mediaSession' in navigator)mediaNote(b);else runNote(true,b)}}
   /* notificação fixa "Corrida em andamento" (toque nela para voltar ao app) */
   async function runNote(on,body){try{if(!('Notification' in window)||!navigator.serviceWorker)return;const reg=await navigator.serviceWorker.getRegistration();if(!reg)return;
     if(!on){(await reg.getNotifications({tag:'lifeos-run'})).forEach(n=>n.close());return}
@@ -3191,7 +3222,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   const autoOn=()=>{try{return localStorage.getItem(AK)!=='0'}catch{return true}};
   const setPauseBtn=()=>{const b=ov&&ov.querySelector('#rPause');if(b&&run){const p=run.state==='pause';b.textContent=p?'Retomar':'Pausar';b.dataset.r=p?'resume':'pause'}};
   /* pausa automática por VELOCIDADE (Doppler do GPS, ou estimada em ~1,7 s): 2 leituras seguidas abaixo de 0,5 m/s → pausa (~1 s); 2 leituras acima de 1 m/s → retoma (~1–1,5 s). O tempo parado não conta. */
-  function autoPause(still){run.active+=Date.now()-run.seg;run.seg=null;const t0=Math.max(run.active-still,0);run.active=t0;
+  function autoPause(still){run.active=el();run.seg=null;const t0=Math.max(run.active-still,0);run.active=t0;
     /* descarta o "tremor" gravado durante os segundos parado (pontos dentro do raio de parada) */
     const P=run.pts;while(P.length>1&&P[P.length-1][2]>t0&&!P[P.length-1][3]){run.dist-=seg(P[P.length-2],P[P.length-1]);P.pop()}run.dist=Math.max(run.dist,0);
     run.state='pause';run.auto=true;setPauseBtn();persist();UI.toast('Pausa automática: volte a correr para retomar')}
@@ -3199,9 +3230,16 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
   function onFix(pos){
     if(!run||(run.state!=='run'&&!(run.state==='pause'&&run.auto)))return;const c=pos.coords;run.acc=c.accuracy;run.gps=c.accuracy<=20?'good':c.accuracy<=40?'ok':'weak';
     if(!run.pts.length)mapRaw(c.latitude,c.longitude);
+    if(pos.timestamp && Date.now()-pos.timestamp>10000)return;
     if(!(c.accuracy>=0)||c.accuracy>(run.pts.length?KF.maxAcc:KF.firstAcc)){gpsChip();return}
     const acc=Math.max(c.accuracy,3),ts=pos.timestamp>0?pos.timestamp:Date.now(),age=Math.min(Math.max(Date.now()-ts,0),10000),wt=Date.now()-age,m=[c.latitude,c.longitude];let k=run.kf;
     const sp=(typeof c.speed==='number'&&isFinite(c.speed)&&c.speed>=0)?c.speed:null;
+    if(k && !run.skip && wt <= k.t)return;
+    if(k && !run.skip && wt-k.t>10000){
+      if(run.seg && wt>run.seg)run.seg+=wt-Math.max(k.t,run.seg);
+      run.skip=true;
+      UI.toast('Trecho sem sinal excluído da distância e do tempo de corrida.');
+    }
     if(!k||run.skip){k=run.kf={la:m[0],lo:m[1],v:acc*acc,t:wt};run.anc=null;run.win=[];run.st=null;run.go=0}
     else{
       const dt=Math.max((wt-k.t)/1000,0.3),dm=hav([k.la,k.lo],m);
@@ -3226,13 +3264,13 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       if(!mv||d<1)return;run.dist+=d;kmCheck()}
     run.pts.push(p);updateLive();bg()}
   function onErr(e){if(!run)return;
-    if(e&&e.code===1){const env=gpsEnv();persist();stopAll();run=null;idle();
+    if(e&&e.code===1){const env=gpsEnv();persist();stopAll();run=null;if(ov)idle();
       UI.toast(env&&env.k==='http'?'O GPS só funciona em https ou localhost.':env&&env.k==='file'?'Localização bloqueada. Abrindo direto do arquivo, alguns navegadores negam o GPS.':'Localização negada. Permita o acesso à localização no navegador e tente de novo.');return}
     run.gps='none';gpsChip()}
-  function stopAll(){runNote(false);kaStop();if(run){if(run.watch!=null)navigator.geolocation.clearWatch(run.watch);clearInterval(run.tick)}unwake();window.removeEventListener('beforeunload',warn)}
+  function stopAll(){runNote(false);kaStop();if(run){if(run.nativeWatch!=null)window.lifeNative.stop(run.nativeWatch).catch(console.error);if(run.watch!=null)navigator.geolocation.clearWatch(run.watch);clearInterval(run.tick)}unwake();window.removeEventListener('beforeunload',warn)}
 
   /* ---- telas ---- */
-  const shell=(title,body,x)=>{lvKill();ov.innerHTML=`<div class="run-in"><div class="run-top"><h2>${title}</h2><button type="button" class="ghost sm" data-r="${x||'close'}" aria-label="Fechar">${x==='back'?'‹ Voltar':'Fechar'}</button></div>${body}</div>`;fit()};
+  const shell=(title,body,x)=>{lvKill();ov.innerHTML=`<div class="run-in"><div class="run-top"><h2>${title}</h2><button type="button" class="ghost sm" data-r="${x||'close'}" aria-label="${run&&run.state!=='done'?'Minimizar':'Fechar'}">${x==='back'?'‹ Voltar':run&&run.state!=='done'?'Minimizar':'Fechar'}</button></div>${body}</div>`;fit()};
   function runs(){return(STORE.get().runs||[]).slice().sort((a,b)=>String(b.startedAt||'').localeCompare(String(a.startedAt||'')))}
   /* ---- ambiente do GPS: o navegador só libera a localização em https ou localhost ---- */
   const gpsEnv=()=>{
@@ -3248,7 +3286,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       :`<div class="rrec" role="region" aria-label="Corrida interrompida"><strong>Corrida interrompida</strong><span>${fKm(dOf(S.pts))} km · ${fT(S.active/1000)}${S.startedAt&&!isNaN(new Date(S.startedAt))?' · iniciada em '+new Date(S.startedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span><div class="rctl"><button type="button" class="primary" data-r="recover">Retomar corrida</button><button type="button" class="secondary" data-r="recfin">Finalizar e salvar</button><button type="button" class="secondary" data-r="recdel">Descartar</button></div></div>`;
     shell('Corrida',`${rec}${envHtml(gpsEnv())}${mapBox('<div class="rmap-empty">Toque em Iniciar e comece a correr.<br><small>O traçado aparece aqui em tempo real.</small></div>')}
       <button type="button" class="primary rstart" data-r="start">Iniciar corrida</button>
-      <p class="rhint">Mantenha a tela ligada e permita o acesso à localização. Distância, ritmo por km e calorias são calculados pelo GPS.</p>
+      <p class="rhint">${window.lifeNative?'Permita a localização para registrar a corrida com a tela bloqueada.':'Permita o acesso à localização e mantenha a tela ligada. Bloquear o celular pode interromper o GPS.'} Distância, ritmo por km e calorias são calculados pelo GPS.</p>
       ${L.length?`<div class="hsec">Corridas anteriores</div><div class="rlist">${L.map(r=>`<button type="button" class="hm hwide" data-r="open" data-id="${E(r.id)}"><span class="hmi">${ico('run')}</span><strong>${E(UTIL.dateBR(r.date))}</strong><small>${fKm(r.dist)} km · ${fT(r.sec)} · ${fP(r.sec/(r.dist/1000))}/km</small></button>`).join('')}</div>`:''}`)}
   const stat=(id,l,v,u)=>`<div class="rs"><small>${l}</small><b><span id="${id}">${v}</span>${u?`<i>${u}</i>`:''}</b></div>`;
   function live(){
@@ -3267,7 +3305,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
     q('rDist').textContent=fKm(d);q('rTime').textContent=fT(s);q('rPace').textContent=d>=20?fP(s/(d/1000)):'--:--';q('rKcal').textContent=kcalOf(run.kg,d,s);
     /* ritmo atual: janela dos últimos ~20 s */
     let cur='--:--',vel='0,0';const P=run.pts,n=P.length;
-    if(n>1){const t1=P[n-1][2];let i=n-1,dd=0;while(i>0&&t1-P[i-1][2]<=20000){dd+=seg(P[i-1],P[i]);i--}const dt=(t1-P[i][2])/1000;if(dt>=5&&dd>5){cur=fP(dt/(dd/1000));vel=fV(dd,dt)}}
+    if(n>1&&run.state==='run'&&Date.now()-(run.kf?.t||0)<=10000){const t1=P[n-1][2];let i=n-1,dd=0;while(i>0&&!P[i][3]&&t1-P[i-1][2]<=20000){dd+=seg(P[i-1],P[i]);i--}const dt=(t1-P[i][2])/1000;if(dt>=5&&dd>5){cur=fP(dt/(dd/1000));vel=fV(dd,dt)}}
     q('rCur').textContent=cur;q('rVel').textContent=vel;
     if(full||(P.length!==run.mapN&&(!run.mapT||Date.now()-run.mapT>1500))){run.mapT=Date.now();run.mapN=P.length;drawLive(P);fit()}
     gpsChip()}
@@ -3284,39 +3322,46 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
 
   /* ---- ações ---- */
   function start(){
-    if(!navigator.geolocation){UI.toast('Este navegador não oferece GPS.');return}
+    if(!window.lifeNative&&!navigator.geolocation){UI.toast('Este navegador não oferece GPS.');return}
     if(blockHttp())return;
     const w=lw(STORE.get());
     if(loadSaved()){if(!confirm('Há uma corrida interrompida guardada. Iniciar uma nova vai descartá-la. Continuar?'))return;clearSaved()}
-    speak('',true);try{if(!('mediaSession' in navigator)&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch{}run={state:'run',said:0,pts:[],dist:0,active:0,seg:Date.now(),startedAt:UTIL.nowISO(),gps:'wait',skip:false,kg:w?+w.kg:70,kgAssumed:!w};
+    speak('',true);try{if(!window.lifeNative&&!('mediaSession' in navigator)&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch{}run={state:'run',said:0,pts:[],dist:0,active:0,seg:Date.now(),startedAt:UTIL.nowISO(),gps:'wait',skip:false,kg:w?+w.kg:70,kgAssumed:!w};
     track();live()}
   function track(){
-    run.watch=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
-    run.tick=setInterval(()=>{updateLive();bg()},500);kaStart();wake();window.addEventListener('beforeunload',warn)}
+    if(window.lifeNative){
+      const owner=run;
+      window.lifeNative.watch(pos=>{if(run===owner&&owner.state!=='done')onFix(pos)},err=>{if(run===owner&&owner.state!=='done')onErr(err)})
+        .then(id=>{if(run===owner&&owner.state!=='done')owner.nativeWatch=id;else return window.lifeNative.stop(id)})
+        .catch(()=>{if(run===owner&&owner.state!=='done'){persist();stopAll();run=null;if(ov)idle();UI.toast('Não foi possível iniciar o GPS. Confira a permissão de localização.')}});
+    }else run.watch=navigator.geolocation.watchPosition(onFix,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+    run.tick=setInterval(()=>{updateLive();bg()},500);if(!window.lifeNative){kaStart();wake();}window.addEventListener('beforeunload',warn)}
   /* recria a corrida guardada, em pausa; o trecho perdido vira um salto (não soma distância) */
-  function revive(o){run={state:'pause',pts:o.pts,dist:dOf(o.pts),active:o.active||0,seg:null,startedAt:o.startedAt,gps:'wait',skip:true,said:Math.floor(dOf(o.pts)/1000),kg:+o.kg||70,kgAssumed:!!o.kgAssumed}}
+  function revive(o){run={chunks:(o.chunks||[]).map((key,i)=>({key,end:o.pts[(i+1)*128-1]})),state:'pause',pts:o.pts,dist:dOf(o.pts),active:o.active||0,seg:null,startedAt:o.startedAt,gps:'wait',skip:true,said:Math.floor(dOf(o.pts)/1000),kg:+o.kg||70,kgAssumed:!!o.kgAssumed}}
   function recover(){const o=loadSaved();if(!o){idle();return}
     if(o.state==='done'){run={state:'done',rec:o.rec,pts:o.rec.pts||[]};summary(o.rec,true);return}
-    if(!navigator.geolocation){UI.toast('Este navegador não oferece GPS.');return}
+    if(!window.lifeNative&&!navigator.geolocation){UI.toast('Este navegador não oferece GPS.');return}
     if(blockHttp())return;
-    revive(o);let cont=false;
-    if(o.state==='run'&&o.savedAt){const gap=Date.now()-o.savedAt;
-      if(gap>2000&&gap<4*3600e3&&confirm('A corrida estava em andamento e o app foi fechado há '+fT(gap/1000)+'. Contar esse tempo e a distância em linha reta até onde você está agora?\n\nOK = sim, continuar de onde estou · Cancelar = retomar pausada')){run.active+=gap;run.skip=false;run.state='run';run.seg=Date.now();cont=true}}
-    track();live();UI.toast(cont?'Corrida recuperada e continuando.':'Corrida recuperada. Toque em Retomar quando voltar a correr.')}
+    revive(o);speak('',true);track();live();UI.toast('Corrida recuperada em pausa. Toque em Retomar para continuar.')}
   function finish(){
-    if(!run)return;if(run.seg){run.active+=Date.now()-run.seg;run.seg=null}
+    if(!run)return;if(run.seg){run.active=el();run.seg=null}
     stopAll();run.state='done';const s=Math.round(run.active/1000),d=Math.round(run.dist);
     run.rec={id:UTIL.uid(),date:dayOf(run.startedAt),startedAt:run.startedAt,dist:d,sec:s,kcal:kcalOf(run.kg,d,s),kg:run.kg,kgAssumed:run.kgAssumed,pts:run.pts};
     persist();summary(run.rec,true)}
   function closeAll(){stopAll();run=null;lvKill();if(ov){ov.remove();ov=null}document.removeEventListener('keydown',onKey);window.removeEventListener('resize',fit);ROUTER.render()}
-  function tryClose(){if(run&&run.state!=='done'&&run.dist>0&&!confirm('Há uma corrida em andamento. Sair e descartar?'))return;if(run&&run.state!=='done')clearSaved();closeAll()}
+  function tryClose(){
+    if(run && run.state!=='done'){
+      persist();lvKill();ov.remove();ov=null;
+      document.removeEventListener('keydown',onKey);window.removeEventListener('resize',fit);
+      UI.toast('Corrida minimizada. Abra Corrida para voltar.');
+    }else closeAll()}
   const onKey=e=>{if(e.key==='Escape')tryClose()};
   function open(){
     if(ov)return;ov=document.createElement('div');ov.className='run-ov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Corrida');
     ov.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const k=b.dataset.r;
       if(k==='close')tryClose();
       else if(k==='start')start();
-      else if(k==='pause'){if(run.state==='run'){run.active+=Date.now()-run.seg;run.seg=null;run.state='pause';run.auto=false;run.anc=null;b.textContent='Retomar';b.dataset.r='resume';gpsChip();persist()}}
+      else if(k==='pause'){if(run.state==='run'){run.active=el();run.seg=null;run.state='pause';run.auto=false;run.anc=null;b.textContent='Retomar';b.dataset.r='resume';gpsChip();persist()}}
       else if(k==='resume'){const was=run.auto;run.seg=Date.now();run.state='run';run.auto=false;run.anc=null;if(!was)run.skip=true;b.textContent='Pausar';b.dataset.r='pause';gpsChip();persist()}
       else if(k==='finish'){if(run.dist<20&&!confirm('Quase nada foi percorrido. Finalizar mesmo assim?'))return;finish()}
       else if(k==='save'){const r=run.rec;STORE.set(s=>{s.runs=s.runs||[];s.runs.push(r)});clearSaved();if(!xpFor(r))UI.toast('Corrida salva');run=null;idle()}
@@ -3335,11 +3380,10 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       else if(k==='autotg'){const on=!autoOn();try{localStorage.setItem(AK,on?'1':'0')}catch{}
         b.setAttribute('aria-pressed',on);b.textContent=on?'Pausa auto: ligada':'Pausa auto: desligada';if(run){run.anc=null;if(!on&&run.state==='pause'&&run.auto){autoResume();gpsChip();persist()}}}
       else if(k==='del'){if(confirm('Excluir esta corrida?')){const rr=(STORE.get().runs||[]).find(x=>x.id===b.dataset.id);STORE.set(s=>{s.runs=(s.runs||[]).filter(x=>x.id!==b.dataset.id)});const xs=GAME.revoke('run',b.dataset.id,rr?15+Math.min(15,Math.floor((rr.dist||0)/1000)):0);if(xs)UI.toast('Corrida excluída'+GAME.note(xs));idle()}}});
-    document.body.appendChild(ov);document.addEventListener('keydown',onKey);window.addEventListener('resize',fit);idle()}
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(run&&run.state==='run')wake()});
+    document.body.appendChild(ov);document.addEventListener('keydown',onKey);window.addEventListener('resize',fit);if(run&&run.state!=='done')live();else idle()}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(!window.lifeNative&&run&&run.state==='run')wake()});
   window.addEventListener('pagehide',flush);
   ACTIONS.runopen=open;
-  setTimeout(()=>{try{const o=loadSaved();if(o&&o.state==='run'&&!run&&!ov&&STORE.get()){open();recover()}}catch{}},1500);
   window.LORUN={splits,hav,kcalOf,tileMap,shareImg,persist,loadSaved,clearSaved};
 
   /* ---- integração com o resto do app: XP e conquistas, Tracker, notificações, Dados e backup ---- */
@@ -3531,11 +3575,12 @@ const SYSN = {
   supported() { return typeof Notification !== 'undefined'; },
   perm() { return SYSN.supported() ? Notification.permission : 'unsupported'; },
   on() { return SYSN.supported() && SYSN.perm() === 'granted' && !!SYSN.load().on; },
-  show(title, body, tag) {
+  async show(title, body, tag) {
+    try { const reg = await navigator.serviceWorker?.getRegistration(); if(reg?.active){await reg.showNotification(title,{body,tag,lang:'pt-BR'});return true;} } catch {return false;}
     try { const n = new Notification(title, { body, tag, lang: 'pt-BR' }); n.onclick = () => { try { window.focus(); } catch {} try { n.close(); } catch {} }; return true; }
     catch { return false; }
   },
-  check(opt) {
+  async check(opt) {
     if (!SYSN.on()) return 0;
     if (!(opt && opt.force) && !document.hidden) return 0; // aberto na tela: o sininho já mostra
     let al; try { al = MODULES.flatMap(m => m.alerts(STORE.get(), UTIL.today())); } catch { return 0; }
@@ -3544,15 +3589,15 @@ const SYSN = {
     const key = x => x.level + '|' + x.text, fresh = al.filter(x => !seen[key(x)]);
     if (!fresh.length) return 0;
     const one = fresh.length === 1, ok = one
-      ? SYSN.show((fresh[0].level === 'danger' ? 'Atrasado' : 'Atenção') + ' · Life OS', fresh[0].text, 'lifeos-' + today + '-' + AUTH.c53(key(fresh[0])).toString(36))
-      : SYSN.show('Life OS: ' + fresh.length + ' avisos', fresh.slice(0, 3).map(x => x.text).join('\n') + (fresh.length > 3 ? '\n+' + (fresh.length - 3) + ' outros' : ''), 'lifeos-resumo-' + today);
+      ? await SYSN.show((fresh[0].level === 'danger' ? 'Atrasado' : 'Atenção') + ' · Life OS', fresh[0].text, 'lifeos-' + today + '-' + AUTH.c53(key(fresh[0])).toString(36))
+      : await SYSN.show('Life OS: ' + fresh.length + ' avisos', fresh.slice(0, 3).map(x => x.text).join('\n') + (fresh.length > 3 ? '\n+' + (fresh.length - 3) + ' outros' : ''), 'lifeos-resumo-' + today);
     if (!ok) return 0;
     fresh.forEach(x => { seen[key(x)] = today; }); cfg.seen = seen; SYSN.save(cfg); return fresh.length;
   },
   start() { clearInterval(SYSN.timer); SYSN.timer = setInterval(() => SYSN.check(), 10 * 60 * 1000); }
 };
-document.addEventListener('visibilitychange', () => { clearTimeout(SYSN.hideT); if (document.hidden && SYSN.on()) SYSN.hideT = setTimeout(() => SYSN.check(), 45000); });
-if (SYSN.on()) SYSN.start();
+document.addEventListener('visibilitychange', () => { clearTimeout(SYSN.hideT); if (!window.lifeNative && document.hidden && SYSN.on()) SYSN.check(); });
+if (!window.lifeNative && SYSN.on()) SYSN.start();
 
 ACTIONS.sysnotif = () => {
   const p = SYSN.perm(), on = SYSN.on(); let msg, btn = '';
@@ -3567,11 +3612,55 @@ ACTIONS.sysnotiftoggle = async () => {
   if (SYSN.on()) { cfg.on = false; SYSN.save(cfg); clearInterval(SYSN.timer); UI.toast('Notificações do sistema desativadas'); return ACTIONS.sysnotif(); }
   let p = Notification.permission;
   if (p === 'default') { try { p = await Notification.requestPermission(); } catch { p = 'denied'; } }
-  if (p === 'granted') { cfg.on = true; SYSN.save(cfg); const ok = SYSN.show('Life OS', 'Notificações ativadas. Aviso quando algo vencer ou atrasar.', 'lifeos-on'); UI.toast(ok ? 'Notificações ativadas' : 'Ativadas, mas este aparelho não mostrou o teste'); SYSN.start(); }
+  if (p === 'granted') { cfg.on = true; SYSN.save(cfg); const ok = await SYSN.show('Life OS', 'Notificações ativadas. Aviso quando algo vencer ou atrasar.', 'lifeos-on'); UI.toast(ok ? 'Notificações ativadas' : 'Ativadas, mas este aparelho não mostrou o teste'); SYSN.start(); }
   else UI.toast('Permissão não concedida');
   ACTIONS.sysnotif();
 };
-ACTIONS.sysnotiftest = () => { const ok = SYSN.show('Life OS', 'Teste: as notificações estão funcionando.', 'lifeos-test'); UI.toast(ok ? 'Teste enviado' : 'Este navegador não conseguiu mostrar. No celular é preciso instalar o app (PWA).'); };
+ACTIONS.sysnotiftest = async () => { const ok = await SYSN.show('Life OS', 'Teste: as notificações estão funcionando.', 'lifeos-test'); UI.toast(ok ? 'Teste enviado' : 'Este navegador não conseguiu mostrar. No celular é preciso instalar o app (PWA).'); };
+if(window.lifeNative){
+  const native=window.lifeNative;
+  let pending=Promise.resolve();
+  async function schedule(){
+    const st=STORE.get(), items=[];
+    if(SYSN.load().on && st && !st.profile.loggedOut){
+      const days=new Date();days.setHours(0,0,0,0);
+      for(let i=0;i<60;i++,days.setDate(days.getDate()+1)){
+        const date=[days.getFullYear(),UTIL.pad(days.getMonth()+1),UTIL.pad(days.getDate())].join('-');
+        const add=(clock,title,lead=0)=>{
+          const time=new Date(date+'T'+(clock||'09:00')).getTime()-lead*60000;
+          if(time>Date.now())items.push({time,body:String(title||'Lembrete')});
+        };
+        if(modOn('rotina')){
+          for(const t of st.routine.tasks)if(occ(t,date)&&!tdone(t,date))add(t.time,t.title,+t.remind||0);
+          for(const e of st.routine.events)if(e.date===date)add(e.start,e.title);
+        }
+        if(modOn('finance'))for(const b of st.finance.bills)if(!b.paid&&b.due===date)add(null,'Conta a pagar: '+b.title);
+        if(modOn('estudos'))for(const e of st.study.exams)if(e.date===date)add(null,'Prova: '+e.title);
+        if(modOn('pet'))for(const v of st.pet.vaccines)if(v.date===date)add(null,'Vacina: '+v.title);
+      }
+    }
+    await native.setReminders(items.sort((a,b)=>a.time-b.time).slice(0,60));
+  }
+  function refresh(){
+    pending=pending.catch(()=>{}).then(schedule);
+    return pending;
+  }
+  const update=()=>refresh().catch(e=>console.warn('Lembretes locais',e));
+  STORE.subscribe(update);window.addEventListener('load',update);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+  ACTIONS.sysnotif=()=>{
+    const on=!!SYSN.load().on;
+    UI.modal('Lembretes locais',`<p>Receba avisos de tarefas, compromissos, contas, provas e vacinas mesmo com o aplicativo fechado. Itens sem horário avisam às 9h. O app agenda os próximos 60 avisos em até 60 dias e atualiza a lista ao abrir.</p><button class="primary" data-action="sysnotiftoggle">${on?'Desativar':'Ativar'} lembretes</button>${on?' <button class="secondary" data-action="sysnotiftest">Testar</button>':''}`);
+  };
+  ACTIONS.sysnotiftoggle=async()=>{
+    try{
+      const cfg=SYSN.load();
+      if(!cfg.on && !(await native.permit())){UI.toast('Permita as notificações nos ajustes do aparelho.');return}
+      cfg.on=!cfg.on;SYSN.save(cfg);await refresh();ACTIONS.sysnotif();
+    }catch{UI.toast('Não foi possível atualizar os lembretes locais.')}
+  };
+  ACTIONS.sysnotiftest=()=>native.test().catch(()=>UI.toast('Falha ao enviar a notificação.'));
+}
 { const _n = ACTIONS.notif; ACTIONS.notif = function () { _n.apply(this, arguments); const b = document.querySelector('.lo-ov .lo-body'); if (b) b.insertAdjacentHTML('beforeend', '<p><button type="button" class="secondary sm" data-action="sysnotif">Notificações do sistema…</button></p>'); }; }
 
 
@@ -4202,7 +4291,7 @@ const UPD = {
   }
 };
 ACTIONS.updgo = () => { const st = UPD.state(); UPD.apply(false, !!(st && st.tries >= 1 && UPD.avail && UPD.bar && UPD.bar.dataset.mode === 'fail')); };
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}).finally(() => UPD.init()); }); else window.addEventListener('load', () => UPD.verify());
+if (!window.lifeNative && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}).finally(() => UPD.init()); }); else if(!window.lifeNative)window.addEventListener('load', () => UPD.verify());
 if (!CLOUD.keyOk() && SUPABASE.anonKey) { try { console.error('Life OS: a chave em SUPABASE.anonKey é secreta (service_role). Use só a chave pública (anon/publishable).'); } catch {} }
 
 
