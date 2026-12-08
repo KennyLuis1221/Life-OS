@@ -519,7 +519,15 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 <button type="button" class="fab" data-action="quick" aria-label="Adicionar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
 <script>
 /* ============ CONFIG ============ */
-const localDevice=new URLSearchParams(location.search).get('modo')==='aparelho';
+function deviceMode(){
+  if(/[#&](?:access_token|error)=/.test(location.hash))return false;
+  const selected=new URLSearchParams(location.search).get('modo')==='aparelho';
+  try{
+    if(selected)localStorage.setItem('lifeos:preferir-aparelho','1');
+    return selected||localStorage.getItem('lifeos:preferir-aparelho')==='1';
+  }catch{return selected;}
+}
+const localDevice=deviceMode();
 const CONFIG = {
   version: '3.5.0',
   schemaVersion: 3,
@@ -4242,7 +4250,7 @@ function lgBodyCloud(mode) {
   const _enter = ACTIONS.enter, _logout = ACTIONS.logout, _profile = ACTIONS.profile, _pwsave = ACTIONS.pwsave;
   ACTIONS.enter = function () { return CLOUD.configured() ? CLOUD.enter() : _enter.apply(this, arguments); };
   ACTIONS.logout = async function () {
-    if(localDevice){location.assign(location.pathname);return;}
+    if(localDevice){try{localStorage.removeItem('lifeos:preferir-aparelho');}catch{}location.assign(location.pathname);return;}
     if (!CLOUD.configured()) return _logout.apply(this, arguments);
     UI.close();
     if (SYNC.ready && SYNC.meta().dirty) { UI.toast('Enviando alterações pendentes…'); await SYNC.push(); }
