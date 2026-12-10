@@ -536,7 +536,7 @@ const CONFIG = {
   moduleIds: ['rotina','finance','saude','goals','treino','dieta','leitura','estudos','carreira','casa','beleza','viagens','relacionamentos','pet','foco','detox']
 };
 
-const BUILD_ID = '20261210-110805'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
+const BUILD_ID = '20261210-110926'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
 
 /* ============ SUPABASE ============
    Preencha no final da configuração (veja o LEIA-ME). Use SÓ a chave pública (anon / publishable).
@@ -3974,7 +3974,7 @@ const SYNC = {
   setMeta(p) { const m = Object.assign(SYNC.meta(), p); try { localStorage.setItem(SYNC.MK, JSON.stringify(m)); } catch (error) {console.warn('Life OS: falha ao salvar metadados de sincronização',error.name);} return m; },
   baseRevision:0,
   base() { try { return TRACKS.expand(JSON.parse(localStorage.getItem(SYNC.BK))) || null; } catch { return null; } },
-  setBase(o) { const rev=++this.baseRevision;TRACKS.migrate(o).then(()=>{if(rev===this.baseRevision)localStorage.setItem(SYNC.BK,JSON.stringify(TRACKS.compact(o)));}).catch(()=>{}); try { localStorage.setItem(SYNC.BK, JSON.stringify(TRACKS.compact(o))); } catch { try { localStorage.removeItem(SYNC.BK); } catch {} } },
+  setBase(o) { const rev=++this.baseRevision;TRACKS.migrate(o).then(()=>{if(rev===this.baseRevision)localStorage.setItem(SYNC.BK,JSON.stringify(TRACKS.compact(o)));}).catch(error=>console.warn('Falha ao salvar a base de sincronização',error.name)); try { localStorage.setItem(SYNC.BK, JSON.stringify(TRACKS.compact(o))); } catch (error) { console.warn('Falha ao salvar a base de sincronização',error.name); try { localStorage.removeItem(SYNC.BK); } catch {} } },
   set(s, msg) {
     SYNC.status = s; SYNC.msg = msg || '';
     const b = document.getElementById('syncBadge'); if (!b) return;
