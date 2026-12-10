@@ -117,7 +117,7 @@ button.row.ghost{width:100%;text-align:left;font-weight:400}button.row.ghost .ro
 .ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.ph-grid figure{margin:0}.ph-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}.ph-grid figcaption{font-size:var(--fs-13);color:var(--muted)}
 .csv{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font-family:ui-monospace,monospace;font-size:var(--fs-13)}.tbl{overflow-x:auto}.tbl table{width:100%;border-collapse:collapse;font-size:var(--fs-13)}.tbl td,.tbl th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap"><meta name="theme-color" content="#4b4fd8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237e70ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f40e6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2213%22%20width%3D%2218%22%20height%3D%2238%22%20rx%3D%229%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.93%22/%3E%3Cpath%20d%3D%22M34%2030h6a8%208%200%200%201%208%208v5a8%208%200%200%201-8%208h-6z%22%20fill%3D%22%23cfcaff%22%20fill-opacity%3D%22.85%22/%3E%3C/svg%3E">
+<meta name="theme-color" content="#4b4fd8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%237e70ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%234f40e6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23g%29%22/%3E%3Crect%20x%3D%2216%22%20y%3D%2213%22%20width%3D%2218%22%20height%3D%2238%22%20rx%3D%229%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.93%22/%3E%3Cpath%20d%3D%22M34%2030h6a8%208%200%200%201%208%208v5a8%208%200%200%201-8%208h-6z%22%20fill%3D%22%23cfcaff%22%20fill-opacity%3D%22.85%22/%3E%3C/svg%3E">
 <style id="brand">
 :root{--radius:20px;--grad:linear-gradient(135deg,#7e70ff,#5445e8);--glow:0 10px 26px rgba(109,94,252,.32);--ease:cubic-bezier(.2,.9,.3,1.15)}
 :root[data-theme=dark]{--bg:#111322;--panel:#181a2b;--panel2:#212440;--line:#2d3150;--text:#eceef6;--accent2:#2a2870;--shadow:0 14px 40px rgba(6,6,24,.5)}
@@ -488,7 +488,8 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
 .bnav button{min-width:0}.fab{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;width:44px;height:44px;z-index:13}
 #view{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
-</style></head>
+</style><link rel="stylesheet" href="./vendor/fonts/fonts.css">
+</head>
 <body>
 <a class="skip" href="#view">Pular para o conteúdo</a>
 <div id="toasts" class="toasts" aria-live="polite"></div>
@@ -514,7 +515,7 @@ input[type=checkbox],input[type=radio],input[type=range]{accent-color:var(--acce
     <section class="main page active" id="view"></section>
   </main>
 </div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="n-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="n-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="n-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol></svg>
 <nav class="bnav" id="bnav" aria-label="Principal"><button type="button" data-action="go" data-to="#/dashboard" data-k="dashboard" aria-label="Início"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Início</span></button><button type="button" data-action="go" data-to="#/plano" data-k="plano" aria-label="Meu plano"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span>Meu plano</span></button><button type="button" data-action="go" data-to="#/tracker" data-k="tracker" aria-label="Tracker"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Tracker</span></button><button type="button" data-action="go" data-to="#/bemestar" data-k="bem" aria-label="Bem-estar"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span>Bem-estar</span></button><button type="button" data-action="go" data-to="#/avatar" data-k="avatar" aria-label="Avatar"><svg class="ic" aria-hidden="true"><use href="#n-user"/></svg><span>Avatar</span></button></nav>
 <button type="button" class="fab" data-action="quick" aria-label="Adicionar"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button>
 <script>
@@ -535,7 +536,7 @@ const CONFIG = {
   moduleIds: ['rotina','finance','saude','goals','treino','dieta','leitura','estudos','carreira','casa','beleza','viagens','relacionamentos','pet','foco','detox']
 };
 
-const BUILD_ID = '20261208-000001'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
+const BUILD_ID = '20261210-110805'; // carimbado por publicar.js a cada publicação (precisa ser igual ao de sw.js e version.json)
 
 /* ============ SUPABASE ============
    Preencha no final da configuração (veja o LEIA-ME). Use SÓ a chave pública (anon / publishable).
@@ -806,7 +807,7 @@ const STORE = (() => {
       if(typeof ENS==='function')ENS(next);
       const cacheState=()=>{
         if(state!==next)return;
-        try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(TRACKS.compact(state)));memoryOnly=false;}catch{memoryOnly=true;}
+        try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(TRACKS.compact(state)));memoryOnly=false;}catch(error){console.warn('Life OS: falha no cache local',error.name);memoryOnly=true;}
       };
       cacheState();
       if(next.runs?.length)TRACKS.migrate(next).then(cacheState).catch(()=>{});
@@ -826,7 +827,7 @@ const STORE = (() => {
       clearTimeout(timer); pending = false; if (state === null) return true;
       let ok = true; const t0 = performance.now();
       try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(TRACKS.compact(state))); memoryOnly = false; }
-      catch { memoryOnly = true; ok = false; } // app continua em memória; os ouvintes (onSave) avisam a pessoa
+      catch (error) { console.warn('Life OS: falha ao gravar estado',error.name);memoryOnly = true; ok = false; } // app continua em memória; os ouvintes (onSave) avisam a pessoa
       this._ms = performance.now() - t0;
       if (!quiet) hooks.forEach(fn => { try { fn(ok); } catch {} });
       try { SYNC.touch(); } catch {} // nuvem: marca pendente e agenda envio (SYNC só existe depois do boot)
@@ -876,8 +877,8 @@ const RECOVERY = {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' }));
     a.download = 'lifeos-copia-' + UTIL.today() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   },
-  restart() {
-    if (prompt('Isto apaga os dados atuais deste navegador (a cópia salva em lifeos:v2:prev fica). Digite APAGAR para confirmar:') !== 'APAGAR') return;
+  async restart() {
+    if (!await UI.ask('Isto apaga os dados atuais deste navegador (a cópia salva em lifeos:v2:prev fica). Digite APAGAR para confirmar.', 'APAGAR')) return;
     try { const r = RECOVERY.raw(); if (r != null) localStorage.setItem(CONFIG.storageKey + ':prev', r); } catch {}
     try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(STORE.emptyMigrated())); localStorage.removeItem(CONFIG.storageKey + ':modpick'); } catch {}
     location.reload();
@@ -953,6 +954,20 @@ const UI = {
     if (o && e.key === 'Enter' && e.target.matches('input:not([type=checkbox])')) { const ok = o.querySelector('[data-action=ok]'); if (ok && !ok.disabled) { e.preventDefault(); ok.click(); } else if (ok && o.showErrors) { e.preventDefault(); o.showErrors(); } }
     const t = e.target.closest && e.target.closest('[role=tab]');
     if (t && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { const ts = [...t.parentNode.querySelectorAll('[role=tab]')], i = ts.indexOf(t), n = e.key === 'Home' ? 0 : e.key === 'End' ? ts.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length; e.preventDefault(); ts[n].click(); setTimeout(() => { const s = document.querySelector('[role=tab][aria-selected=true]'); if (s) s.focus(); }, 60); }
+  },
+  ask(message, word='') {
+    const dialog=document.createElement('dialog');
+    dialog.className='lo-box';dialog.setAttribute('aria-label','Confirmar ação');
+    dialog.innerHTML=`<form method="dialog"><h3>Confirmar ação</h3><p>${E(message)}</p>${word?'<label>Confirmação<input required autocomplete="off"></label>':''}<div class="lo-act"><button type="button" class="secondary" autofocus>Cancelar</button><button class="primary" value="confirm">Confirmar</button></div></form>`;
+    document.body.appendChild(dialog);
+    const input=dialog.querySelector('input'),ok=dialog.querySelector('.primary');
+    if(input){ok.disabled=true;input.oninput=()=>{ok.disabled=input.value!==word;};}
+    dialog.querySelector('.secondary').onclick=()=>dialog.close();
+    dialog.addEventListener('keydown',e=>e.stopPropagation());
+    return new Promise(resolve=>{
+      dialog.onclose=()=>{const confirmed=dialog.returnValue==='confirm'&&(!word||input.value===word);dialog.remove();resolve(confirmed);};
+      dialog.showModal();
+    });
   },
   confirm(msg, yes) { UI.modal('Confirmar', `<p>${E(msg)}</p>`, yes, 'Confirmar'); },
   toast(msg, undo) {
@@ -1170,40 +1185,6 @@ const ACTIONS = {
     UI.modal('Adicionar em ' + MOD(d.m).name, `<div class="lo-quick">${t.map(x => `<button type="button" class="secondary" data-action="quickadd" data-m="${d.m}" data-k="${x[0]}">${E(x[1])}</button>`).join('')}</div><p><button type="button" class="ghost sm" data-action="quick">← Outros módulos</button></p>`);
   },
   profile() { UI.modal('Perfil', UI.form([['name', 'Nome', 'text']]) + '<p><button type="button" class="secondary" data-action="pwchange">Alterar senha</button> <button type="button" class="secondary" data-action="sysnotif">Notificações</button> <button type="button" class="secondary" data-action="logout">Sair</button></p>', o => { const n = UI.read(o).name; if (n) { STORE.set(s => s.profile.name = n); applyProfile(); ROUTER.render(); } }); { const i = document.querySelector('.lo-ov [name=name]'); i.value = STORE.get().profile.name; i.dispatchEvent(new Event('input', { bubbles: true })); } },
-  logout() { AUTH.clearSession(); STORE.set(s => s.profile.loggedOut = true); UI.close(); showLogin(); },
-  async enter() {
-    const d = document.getElementById('login'); if (!d || d.dataset.busy) return;
-    const mode = d.dataset.mode, val = id => ((d.querySelector(id) || {}).value || ''), box = d.querySelector('.lg-err'), btn = d.querySelector('button[type=submit]');
-    const fail = (m, id) => { box.textContent = m; box.hidden = false; box.style.animation = 'none'; void box.offsetWidth; box.style.animation = ''; const i = id && d.querySelector(id); if (i) i.focus(); };
-    box.hidden = true;
-    const email = val('#lgEmail').trim().toLowerCase(), pw = val('#lgPw');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Digite um e-mail válido.', '#lgEmail');
-    const done = acc => { STORE.set(s => { if (!s.profile.name) s.profile.name = acc.name; s.profile.loggedOut = false; }); AUTH.fails = 0; AUTH.setSession(); applyProfile(); ROUTER.render(); leaveLogin(); };
-    d.dataset.busy = '1'; const label = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = mode === 'create' ? 'Criando…' : 'Entrando…'; }
-    const free = () => { delete d.dataset.busy; if (btn) { btn.disabled = false; btn.textContent = label; } };
-    try {
-      if (mode === 'create') {
-        const name = val('#lgName').trim();
-        if (!name) { free(); return fail('Digite seu nome.', '#lgName'); }
-        if (pw.length < 8) { free(); return fail('A senha precisa ter pelo menos 8 caracteres.', '#lgPw'); }
-        if (pw !== val('#lgPw2')) { free(); return fail('As senhas não conferem.', '#lgPw2'); }
-        const alg = AUTH.hasCrypto() ? 'pbkdf2' : 'weak', salt = AUTH.salt(), acc = { name, email, salt, alg, hash: await AUTH.hash(pw, salt, alg), createdAt: UTIL.nowISO() };
-        if (!AUTH.put(acc)) { free(); return fail('Não consegui salvar a conta neste navegador. Verifique se o armazenamento está liberado.'); }
-        STORE.set(s => { s.profile.name = name; }); return done(acc);
-      }
-      const acc = AUTH.get();
-      if (!acc) { free(); return showLogin('create'); }
-      const wait = Math.ceil((AUTH.lockUntil - Date.now()) / 1000);
-      if (wait > 0) { free(); return fail('Muitas tentativas. Tente de novo em ' + wait + ' s.'); }
-      if (!pw) { free(); return fail('Digite sua senha.', '#lgPw'); }
-      const h = await AUTH.hash(pw, acc.salt, acc.alg);
-      if (email === acc.email && AUTH.same(h, acc.hash)) return done(acc);
-      free(); if (++AUTH.fails >= 5) { AUTH.fails = 0; AUTH.lockUntil = Date.now() + 30000; return fail('Muitas tentativas. Tente de novo em 30 s.'); }
-      const p = d.querySelector('#lgPw'); if (p) { p.value = ''; } fail('E-mail ou senha incorretos.', '#lgPw');
-    } catch (err) {
-      free(); fail(err && err.message === 'nocrypto' ? 'Este navegador não permite verificar a senha neste modo de abertura. Abra o arquivo por https ou localhost.' : 'Algo deu errado ao entrar. Tente de novo.');
-    }
-  },
   export() { const blob = new Blob([JSON.stringify(STORE.get(), null, 2)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lifeos-backup-${UTIL.today()}.json`; a.click(); UI.toast('Backup exportado'); },
   import() {
     const f = document.getElementById('impFile'); f.value = '';
@@ -2569,42 +2550,8 @@ function applyProfile() { const p = STORE.get().profile, n = p.name; const a = d
    Conta guardada só neste navegador (chave lifeos-auth, fora do backup JSON).
    A senha nunca é salva: guarda-se apenas um hash PBKDF2 com sal aleatório.
    Quando o Supabase entrar, esta camada é trocada pela autenticação do servidor. */
-const AUTH = {
-  KEY: 'lifeos-auth',
-  fails: 0, lockUntil: 0, mem: false,
-  setSession() { AUTH.mem = true; try { sessionStorage.setItem('lifeos-in', '1'); } catch {} },
-  clearSession() { AUTH.mem = false; try { sessionStorage.removeItem('lifeos-in'); } catch {} },
-  inSession() { if (AUTH.mem) return true; try { return sessionStorage.getItem('lifeos-in') === '1'; } catch { return false; } },
-  get() { try { const a = JSON.parse(localStorage.getItem(AUTH.KEY)); return a && typeof a === 'object' && a.email && a.salt && a.hash ? a : null; } catch { return null; } },
-  put(a) { try { localStorage.setItem(AUTH.KEY, JSON.stringify(a)); return localStorage.getItem(AUTH.KEY) != null; } catch { return false; } },
-  hasCrypto() { return !!(window.crypto && crypto.subtle && crypto.subtle.importKey); },
-  b64(buf) { let s = ''; new Uint8Array(buf).forEach(b => { s += String.fromCharCode(b); }); return btoa(s); },
-  unb64(t) { return Uint8Array.from(atob(t), c => c.charCodeAt(0)); },
-  salt() { const u = new Uint8Array(16); crypto.getRandomValues(u); return AUTH.b64(u); },
-  c53(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); },
-  async hash(pw, salt, alg) {
-    if (alg === 'pbkdf2') {
-      if (!AUTH.hasCrypto()) throw new Error('nocrypto');
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
-      return AUTH.b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: AUTH.unb64(salt), iterations: 150000 }, key, 256));
-    }
-    let h = salt + '|' + pw; for (let i = 0; i < 4000; i++) h = AUTH.c53(h + i).toString(36); return h; // alternativa mais fraca, só se o navegador não tiver crypto.subtle
-  },
-  same(a, b) { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; }
-};
-
+const hashText = function(str) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); };
 const LG_BRAND = `<div class="lg-brand"><svg class="lm" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lmg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7e70ff"/><stop offset="1" stop-color="#4f40e6"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#lmg2)"/><rect class="lm-a" x="16" y="13" width="18" height="38" rx="9" fill="#fff" fill-opacity=".93"/><path class="lm-b" d="M34 30h6a8 8 0 0 1 8 8v5a8 8 0 0 1-8 8h-6z" fill="#cfcaff" fill-opacity=".85"/></svg><strong>Life <b>OS</b></strong><p>Sua vida, em um só lugar.</p></div>`;
-function lgBody(mode, acc) {
-  if (CLOUD.configured()) return lgBodyCloud(mode);
-  const f = (id, label, type, ac, val = '', ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" value="${E(val)}" placeholder="${ph}"${type === 'email' ? ' inputmode="email" autocapitalize="off" spellcheck="false"' : ''}></div>`;
-  const pw = (id, label, ac, ph = '') => `<div class="lg-f"><label for="${id}">${label}</label><span class="lg-pw"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}"><button type="button" class="lg-eye" data-lg="eye" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></span></div>`;
-  if (mode === 'forgot') return `<p class="lg-msg">Por enquanto a conta fica guardada só neste navegador, então não dá para enviar um e-mail de recuperação. Você pode definir uma nova senha: seus dados continuam aqui.</p><button type="button" class="primary" data-lg="newpw">Definir nova senha</button><button type="button" class="lg-link" data-lg="back">Voltar ao login</button>`;
-  if (mode === 'create') {
-    const name = STORE.get().profile.name || (acc && acc.name) || '';
-    return `<form id="lgForm" novalidate>${f('lgName', 'Seu nome', 'text', 'name', name)}${f('lgEmail', 'E-mail', 'email', 'username', acc ? acc.email : '', 'voce@email.com')}${pw('lgPw', 'Senha', 'new-password', 'Mínimo de 8 caracteres')}${pw('lgPw2', 'Confirmar senha', 'new-password')}<p class="lg-err" role="alert" hidden></p><button type="submit" class="primary">${acc ? 'Salvar nova senha e entrar' : 'Criar conta e entrar'}</button></form>${acc ? '<button type="button" class="lg-link" data-lg="back">Voltar ao login</button>' : ''}<small>Sua conta vale só neste dispositivo.</small>`;
-  }
-  return `<form id="lgForm" novalidate>${f('lgEmail', 'E-mail', 'email', 'username', acc ? acc.email : '', 'voce@email.com')}${pw('lgPw', 'Senha', 'current-password')}<p class="lg-err" role="alert" hidden></p><button type="submit" class="primary">Entrar</button></form><button type="button" class="lg-link" data-lg="forgot">Esqueci minha senha</button><small>Seus dados ficam só neste dispositivo.</small>`;
-}
 function leaveLogin() {
   const l = document.getElementById('login'); if (!l) return;
   const app = document.querySelector('.app');
@@ -2615,7 +2562,7 @@ function leaveLogin() {
 }
 
 function showLogin(mode) {
-  const acc = CLOUD.configured() ? null : AUTH.get(); mode = mode || (CLOUD.configured() ? 'login' : acc ? 'login' : 'create');
+  mode=mode||'login';
   let d = document.getElementById('login');
   if (!d) {
     d = document.createElement('div'); d.id = 'login'; d.className = 'lo-login';
@@ -2630,8 +2577,8 @@ function showLogin(mode) {
   }
   d.dataset.mode = mode;
   const body = d.querySelector('#lgBody'); body.style.animation = 'none'; void body.offsetWidth; body.style.animation = '';
-  body.innerHTML = lgBody(mode, acc)+(CLOUD.configured()&&mode==='login'?'<a class="lg-link" href="?modo=aparelho#/dashboard">Usar neste aparelho</a>':'');
-  const first = mode === 'forgot' ? body.querySelector('button') : (mode === 'login' && acc ? body.querySelector('#lgPw') : body.querySelector('input'));
+  body.innerHTML = (CLOUD.configured()?lgBodyCloud(mode):'<p>A conexão com a nuvem está indisponível.</p>')+(mode==='login'?'<a class="lg-link" href="?modo=aparelho#/dashboard">Usar neste aparelho</a>':'');
+  const first = mode === 'forgot' ? body.querySelector('button') : body.querySelector('input, a');
   if (first) first.focus();
 }
 
@@ -2893,7 +2840,7 @@ async function bootApp() {
   if (STORE.isMemoryOnly()) { UI.toast('Armazenamento indisponível: os dados não serão salvos.'); SAVEWARN.show(); }
   if (STORE.lastFixes) UI.toast(STORE.lastFixes + ' item(ns) fora do formato foram corrigidos ao abrir. O original ficou em lifeos:v2:corrupt.');
   if (CLOUD.configured()) CLOUD.boot();
-  else if (!localDevice && (!st.profile.name || st.profile.loggedOut || !AUTH.get() || !AUTH.inSession())) showLogin();
+  else if (!localDevice) showLogin();
   try { GAME.normalize(); GAME.check(); } catch {}
   ROUTER.render();
   try { MODPICK.sync(); } catch {}
@@ -2909,13 +2856,13 @@ PAGES.dashboard=function(r,st){
   const dt=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
   const li=a=>a.length?a.map(x=>`<div class="li">${E([x.time,x.title].filter(Boolean).join(' '))}</div>`).join(''):'<div class="sm2">Nada por aqui</div>';
   const mk=(t,ic,body,to,lbl)=>`<article class="hc"><h3>${ico(ic)} ${t}</h3>${body}<button type="button" class="more" data-action="go" data-to="${to}">${lbl}</button></article>`;
-  const ch=[['Agenda','calendar','#/dia'],['Tarefas','check','#/m/rotina'],['Finanças','wallet','#/m/finance'],['Sono','n-moon','#/m/saude/3'],['Bem-estar','heart','#/bemestar']];
+  const ch=[['Agenda','calendar','#/dia'],['Tarefas','check','#/m/rotina'],['Finanças','wallet','#/m/finance'],['Sono','moon','#/m/saude/3'],['Bem-estar','heart','#/bemestar']];
   const chOn=[true,modOn('rotina'),modOn('finance'),modOn('saude'),['saude','detox','beleza','relacionamentos','pet'].some(modOn)];
   const chips=ch.filter((c,i)=>chOn[i]).map(c=>`<button type="button" data-action="go" data-to="${c[2]}"><span class="hb">${c[1].startsWith('n-')?`<svg class="ic" aria-hidden="true"><use href="#${c[1]}"/></svg>`:ico(c[1])}</span>${c[0]}</button>`).join('');
   const bars=ls?`<div class="hbars">${[.5,.7,.9,.8,1].map(h=>`<i style="height:${Math.round(h*20)}px"></i>`).join('')}</div>`:'';
   const grid=mk('Minha agenda','calendar',li(ag),'#/dia','Ver agenda completa')+(modOn('rotina')?mk('Minhas tarefas','check',li(tk),'#/m/rotina','Ver todas'):'')+
     (!modOn('finance')?'':mk('Finanças','wallet',`<div class="sm2">Saldo disponível</div><div class="big">${fin[0].value}</div>`,'#/m/finance','Ver detalhes'))+
-    (!modOn('saude')?'':mk('Sono','n-moon',`<div class="sm2">Última noite</div><div class="big">${ls?E(String(ls.hours).replace('.',','))+'h':'—'}</div>${bars}`,'#/m/saude/3','Ver mais'))+
+    (!modOn('saude')?'':mk('Sono','moon',`<div class="sm2">Última noite</div><div class="big">${ls?E(String(ls.hours).replace('.',','))+'h':'—'}</div>${bars}`,'#/m/saude/3','Ver mais'))+
     (!chOn[4]?'':mk('Bem-estar','heart',`<div class="sm2">Humor de hoje</div><div class="big">${mood?E(mood)+'/5':'—'}</div>`,'#/bemestar','Ver histórico'))+
     (!modOn('rotina')?'':mk('Meus hábitos','leaf',`<div class="big">${hd}/${hs.length}</div><div class="sm2">concluídos hoje</div>`,'#/m/rotina/3','Ver hábitos'));
   return `<div class="hh"><h1>Hoje</h1><span class="chip">${E(dt)}</span></div><div class="hs">${chips}</div>`+
@@ -2990,7 +2937,7 @@ const LO3=(()=>{
     return head('Tracker','Saldo '+fin[0].value)+(modOn('saude')?quick:'')+`<div class="hsec">Acompanhe</div>${modOn('rotina')?`<div class="hgrid">${wide(ico('leaf'),'Hábitos',hd+' de '+hs.length+' concluídos hoje','data-action="go" data-to="#/m/rotina/3"')}</div>`:''}`+mods(HUB.tracker.ids,st);};
 
   PAGES.bemestar=function(r,st){const T=UTIL.today(),ml=st.health.waterLog[T]||0,ls=lastSleep(st),mood=(st.routine.journal[T]||{}).mood;
-    return head('Bem-estar',ml+' ml de água hoje')+`<div class="hgrid">${wide(ico('heart'),'Humor de hoje',mood?'Hoje: '+mood+'/5':'Ainda sem registro','data-action="jour"')}${!modOn('saude')?'':wide(`<svg class="ic" aria-hidden="true"><use href="#n-moon"/></svg>`,'Sono',ls?'Última noite: '+String(ls.hours).replace('.',',')+'h':'Registre sua noite','data-action="go" data-to="#/m/saude/3"')}</div>`+`<div class="hsec">Cuide de você</div>`+mods(HUB.bem.ids,st);};
+    return head('Bem-estar',ml+' ml de água hoje')+`<div class="hgrid">${wide(ico('heart'),'Humor de hoje',mood?'Hoje: '+mood+'/5':'Ainda sem registro','data-action="jour"')}${!modOn('saude')?'':wide(`<svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg>`,'Sono',ls?'Última noite: '+String(ls.hours).replace('.',',')+'h':'Registre sua noite','data-action="go" data-to="#/m/saude/3"')}</div>`+`<div class="hsec">Cuide de você</div>`+mods(HUB.bem.ids,st);};
 
   PAGES.avatar=function(r,st){const xp=GAME.xpOf(st),lv=GAME.level(xp),pct=xp%GAME.PER_LEVEL,nome=st.profile.name||'Seu perfil',casa=MOD('casa'),ph=st.profile.photo||PHOTOS.known(st.profile.photoPath)||(st.profile.photoPath?PHOTOS.blank:''),ini=E((st.profile.name||'?').slice(0,1).toUpperCase());
     const photo=`<div class="hc" style="margin-bottom:16px;flex-direction:row;align-items:center;gap:14px"><div class="pf" ${ph?`style="background-image:url('${ph}')" role="img" aria-label="Sua foto" ${st.profile.photoPath&&!PHOTOS.known(st.profile.photoPath)?'data-bgpath="'+E(st.profile.photoPath)+'"':''}`:''}>${ph?'':ini}</div><div style="flex:1;min-width:0"><div class="big">${E(nome)}</div><div class="hq"><label class="pbtn" for="avPhoto">${ph?'Trocar foto':'Colocar foto'}</label>${ph?'<button type="button" class="ghost sm" data-action="rmphoto">Remover foto</button>':''}</div><input type="file" id="avPhoto" accept="image/*" hidden></div></div>`;
@@ -3114,7 +3061,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       o.chunks=chunks.map(c=>c.key);
       localStorage.setItem(SK,JSON.stringify(o));run.saveT=Date.now();
     }
-    catch{if(!saveWarned){saveWarned=true;UI.toast('Não foi possível guardar a corrida em segurança neste aparelho.')}}}
+    catch(error){console.warn('Life OS: falha ao guardar a corrida',error.name);if(!saveWarned){saveWarned=true;UI.toast('Não foi possível guardar a corrida em segurança neste aparelho.')}}}
   const clearSaved=()=>{try{
     localStorage.removeItem(SK);
     for(const k of Object.keys(localStorage))if(k.startsWith(SK+':pts:'))localStorage.removeItem(k);
@@ -3421,11 +3368,11 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       <div class="rctl">${fresh?'<button type="button" class="secondary" data-r="discard">Descartar</button><button type="button" class="primary" data-r="save">Salvar corrida</button>':'<button type="button" class="secondary" data-r="del" data-id="'+E(r.id)+'">Excluir</button><button type="button" class="primary" data-r="back">Voltar</button>'}</div>`,fresh?'close':'back');sumLeaf(r.pts||[])}
 
   /* ---- ações ---- */
-  function start(){
+  async function start(){
     if(!window.lifeNative&&!navigator.geolocation){UI.toast('Este navegador não oferece GPS.');return}
     if(blockHttp())return;
     const w=lw(STORE.get());
-    if(loadSaved()){if(!confirm('Há uma corrida interrompida guardada. Iniciar uma nova vai descartá-la. Continuar?'))return;clearSaved()}
+    if(loadSaved()){if(!await UI.ask('Há uma corrida interrompida guardada. Iniciar uma nova vai descartá-la. Continuar?'))return;clearSaved()}
     speak('',true);try{if(!window.lifeNative&&!('mediaSession' in navigator)&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch{}run={state:'run',said:0,pts:[],dist:0,active:0,seg:Date.now(),startedAt:UTIL.nowISO(),gps:'wait',skip:false,kg:w?+w.kg:70,kgAssumed:!w};
     track();live()}
   function track(){
@@ -3462,7 +3409,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
       if(k==='close')tryClose();
       else if(k==='start')start();
       else if(k==='pause'||k==='resume')changeRunState(k);
-      else if(k==='finish'){if(run.dist<20&&!confirm('Quase nada foi percorrido. Finalizar mesmo assim?'))return;finish()}
+      else if(k==='finish'){if(run.dist<20&&!await UI.ask('Quase nada foi percorrido. Finalizar mesmo assim?'))return;finish()}
       else if(k==='save'){
         if(!run?.rec||b.disabled)return;
         const owner=run,r=run.rec;b.disabled=true;
@@ -3473,11 +3420,11 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
         if(!STORE.flush()){state.runs=state.runs.filter(x=>x.id!==r.id);b.disabled=false;UI.toast('Sem espaço. A corrida continua guardada para tentar novamente.');return;}
         clearSaved();if(!xpFor(r))UI.toast('Corrida salva');run=null;idle();
       }
-      else if(k==='discard'){if(confirm('Descartar esta corrida?')){clearSaved();run=null;idle()}}
+      else if(k==='discard'){if(await UI.ask('Descartar esta corrida?')){clearSaved();run=null;idle()}}
       else if(k==='recover')recover();
       else if(k==='recfin'){const o=loadSaved();if(o){revive(o);finish()}}
       else if(k==='recsum')recover();
-      else if(k==='recdel'){if(confirm('Descartar a corrida guardada? Isso não pode ser desfeito.')){clearSaved();idle()}}
+      else if(k==='recdel'){if(await UI.ask('Descartar a corrida guardada? Isso não pode ser desfeito.')){clearSaved();idle()}}
       else if(k==='open'){const r=runs().find(x=>x.id===b.dataset.id);if(r)summary(r,false)}
       else if(k==='share'){if(cur){UI.toast('Gerando imagem…');shareImg(cur)}}
       else if(k==='back')idle();
@@ -3487,7 +3434,7 @@ ACTIONS.modenable = d => { STORE.set(s => { const m = new Set(s.profile.modules)
         b.setAttribute('aria-pressed',on);b.textContent=on?'Ruas: ligado':'Ruas: desligado';if(run&&run.pts)drawLive(run.pts)}
       else if(k==='autotg'){const on=!autoOn();try{localStorage.setItem(AK,on?'1':'0')}catch{}
         b.setAttribute('aria-pressed',on);b.textContent=on?'Pausa auto: ligada':'Pausa auto: desligada';if(run){run.anc=null;if(!on&&run.state==='pause'&&run.auto){autoResume();gpsChip();persist()}}}
-      else if(k==='del'){if(confirm('Excluir esta corrida?')){const rr=(STORE.get().runs||[]).find(x=>x.id===b.dataset.id);STORE.set(s=>{s.runs=(s.runs||[]).filter(x=>x.id!==b.dataset.id)});const xs=GAME.revoke('run',b.dataset.id,rr?15+Math.min(15,Math.floor((rr.dist||0)/1000)):0);if(xs)UI.toast('Corrida excluída'+GAME.note(xs));idle()}}});
+      else if(k==='del'){if(await UI.ask('Excluir esta corrida?')){const rr=(STORE.get().runs||[]).find(x=>x.id===b.dataset.id);STORE.set(s=>{s.runs=(s.runs||[]).filter(x=>x.id!==b.dataset.id)});const xs=GAME.revoke('run',b.dataset.id,rr?15+Math.min(15,Math.floor((rr.dist||0)/1000)):0);if(xs)UI.toast('Corrida excluída'+GAME.note(xs));idle()}}});
     document.body.appendChild(ov);document.addEventListener('keydown',onKey);window.addEventListener('resize',fit);if(run&&run.state!=='done')live();else idle()}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(!window.lifeNative&&run&&run.state==='run')wake()});
   window.addEventListener('pagehide',flush);
@@ -3648,29 +3595,6 @@ ACTIONS.pwchange = () => {
   UI.modal('Alterar senha', `<form id="pwForm" novalidate><label>Senha atual<input id="pwOld" type="password" autocomplete="current-password"></label><label>Nova senha<input id="pwNew" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"></label><label>Confirmar nova senha<input id="pwNew2" type="password" autocomplete="new-password"></label><label style="display:flex;align-items:center;gap:8px;grid-template-columns:none"><input type="checkbox" id="pwShow"> Mostrar senhas</label><p class="err" id="pwErr" role="alert" hidden></p><button type="submit" class="primary" style="width:100%;margin-top:6px">Salvar nova senha</button></form>`);
   setTimeout(() => { const i = document.getElementById('pwOld'); if (i) i.focus(); }, 30);
 };
-ACTIONS.pwsave = async () => {
-  const f = document.getElementById('pwForm'); if (!f || f.dataset.busy) return;
-  const v = id => f.querySelector(id).value, err = f.querySelector('#pwErr'), btn = f.querySelector('button[type=submit]');
-  const fail = (m, id) => { err.textContent = m; err.hidden = false; err.style.animation = 'none'; void err.offsetWidth; err.style.animation = ''; const i = id && f.querySelector(id); if (i) i.focus(); };
-  err.hidden = true;
-  const acc = AUTH.get(); if (!acc) return fail('Não há conta criada neste navegador.');
-  const wait = Math.ceil((AUTH.lockUntil - Date.now()) / 1000); if (wait > 0) return fail('Muitas tentativas. Tente de novo em ' + wait + ' s.');
-  const old = v('#pwOld'), nw = v('#pwNew');
-  if (!old) return fail('Digite a senha atual.', '#pwOld');
-  if (nw.length < 8) return fail('A nova senha precisa ter pelo menos 8 caracteres.', '#pwNew');
-  if (nw !== v('#pwNew2')) return fail('As senhas novas não conferem.', '#pwNew2');
-  if (nw === old) return fail('A nova senha precisa ser diferente da atual.', '#pwNew');
-  f.dataset.busy = '1'; const label = btn.textContent; btn.disabled = true; btn.textContent = 'Salvando…';
-  const free = () => { delete f.dataset.busy; btn.disabled = false; btn.textContent = label; };
-  try {
-    const h = await AUTH.hash(old, acc.salt, acc.alg);
-    if (!AUTH.same(h, acc.hash)) { free(); if (++AUTH.fails >= 5) { AUTH.fails = 0; AUTH.lockUntil = Date.now() + 30000; return fail('Muitas tentativas. Tente de novo em 30 s.'); } f.querySelector('#pwOld').value = ''; return fail('A senha atual está incorreta.', '#pwOld'); }
-    const alg = AUTH.hasCrypto() ? 'pbkdf2' : 'weak', salt = AUTH.salt();
-    const next = Object.assign({}, acc, { salt, alg, hash: await AUTH.hash(nw, salt, alg), changedAt: UTIL.nowISO() });
-    if (!AUTH.put(next)) { free(); return fail('Não consegui salvar a nova senha neste navegador.'); }
-    AUTH.fails = 0; UI.close(); UI.toast('Senha alterada');
-  } catch (e) { free(); fail(e && e.message === 'nocrypto' ? 'Este navegador não permite verificar a senha neste modo de abertura.' : 'Algo deu errado. Tente de novo.'); }
-};
 document.addEventListener('submit', e => { if (e.target && e.target.id === 'pwForm') { e.preventDefault(); ACTIONS.pwsave(); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'pwShow') ['pwOld', 'pwNew', 'pwNew2'].forEach(id => { const i = document.getElementById(id); if (i) i.type = e.target.checked ? 'text' : 'password'; }); });
 
@@ -3698,7 +3622,7 @@ const SYSN = {
     const key = x => x.level + '|' + x.text, fresh = al.filter(x => !seen[key(x)]);
     if (!fresh.length) return 0;
     const one = fresh.length === 1, ok = one
-      ? await SYSN.show((fresh[0].level === 'danger' ? 'Atrasado' : 'Atenção') + ' · Life OS', fresh[0].text, 'lifeos-' + today + '-' + AUTH.c53(key(fresh[0])).toString(36))
+      ? await SYSN.show((fresh[0].level === 'danger' ? 'Atrasado' : 'Atenção') + ' · Life OS', fresh[0].text, 'lifeos-' + today + '-' + hashText(key(fresh[0])).toString(36))
       : await SYSN.show('Life OS: ' + fresh.length + ' avisos', fresh.slice(0, 3).map(x => x.text).join('\n') + (fresh.length > 3 ? '\n+' + (fresh.length - 3) + ' outros' : ''), 'lifeos-resumo-' + today);
     if (!ok) return 0;
     fresh.forEach(x => { seen[key(x)] = today; }); cfg.seen = seen; SYSN.save(cfg); return fresh.length;
@@ -4047,7 +3971,7 @@ const SYNC = {
   MK: localDevice?'lifeos:aparelho:sync':'lifeos-sync', BK: localDevice?'lifeos:aparelho:base':'lifeos-sync-base', status: 'off', msg: '', ready: false, busy: false, pulling: false, timer: null, retry: 0, bound: false, shownErr: false,
   LBL: { synced: ['Sincronizado', 'ok'], pending: ['Pendente', 'warn'], syncing: ['Sincronizando…', 'wait'], offline: ['Sem conexão — alterações pendentes', 'warn'], error: ['Erro ao sincronizar', 'err'], paused: ['Sincronização pausada', 'warn'], off: ['', ''] },
   meta() { try { const o = JSON.parse(localStorage.getItem(SYNC.MK)); return o && typeof o === 'object' ? o : {}; } catch { return {}; } },
-  setMeta(p) { const m = Object.assign(SYNC.meta(), p); try { localStorage.setItem(SYNC.MK, JSON.stringify(m)); } catch {} return m; },
+  setMeta(p) { const m = Object.assign(SYNC.meta(), p); try { localStorage.setItem(SYNC.MK, JSON.stringify(m)); } catch (error) {console.warn('Life OS: falha ao salvar metadados de sincronização',error.name);} return m; },
   baseRevision:0,
   base() { try { return TRACKS.expand(JSON.parse(localStorage.getItem(SYNC.BK))) || null; } catch { return null; } },
   setBase(o) { const rev=++this.baseRevision;TRACKS.migrate(o).then(()=>{if(rev===this.baseRevision)localStorage.setItem(SYNC.BK,JSON.stringify(TRACKS.compact(o)));}).catch(()=>{}); try { localStorage.setItem(SYNC.BK, JSON.stringify(TRACKS.compact(o))); } catch { try { localStorage.removeItem(SYNC.BK); } catch {} } },
@@ -4247,23 +4171,23 @@ function lgBodyCloud(mode) {
 
 /* ============ AÇÕES ============ */
 {
-  const _enter = ACTIONS.enter, _logout = ACTIONS.logout, _profile = ACTIONS.profile, _pwsave = ACTIONS.pwsave;
-  ACTIONS.enter = function () { return CLOUD.configured() ? CLOUD.enter() : _enter.apply(this, arguments); };
+  const _profile=ACTIONS.profile;
+  ACTIONS.enter = function () { if(CLOUD.configured())return CLOUD.enter(); };
   ACTIONS.logout = async function () {
     if(localDevice){try{localStorage.removeItem('lifeos:preferir-aparelho');}catch{}location.assign(location.pathname);return;}
-    if (!CLOUD.configured()) return _logout.apply(this, arguments);
+    if(!CLOUD.configured())return showLogin();
     UI.close();
     if (SYNC.ready && SYNC.meta().dirty) { UI.toast('Enviando alterações pendentes…'); await SYNC.push(); }
-    if (SYNC.meta().dirty && !confirm('Há alterações deste aparelho que ainda não foram enviadas para a nuvem. Se sair agora, elas serão perdidas. Sair mesmo assim?')) return;
+    if (SYNC.meta().dirty && !await UI.ask('Há alterações deste aparelho que ainda não foram enviadas para a nuvem. Se sair agora, elas serão perdidas. Sair mesmo assim?')) return;
     await CLOUD.signOut(); await CLOUD.wipeLocal(); location.reload(); // limpa o cache local: outra pessoa não vê seus dados neste aparelho
   };
   ACTIONS.profile = function () {
-    _profile.apply(this, arguments); if (!CLOUD.configured()) return;
+    _profile.apply(this, arguments); if (!CLOUD.configured()){document.querySelector('.lo-ov [data-action=pwchange]')?.remove();return;}
     const b = document.querySelector('.lo-ov [data-action=logout]'), p = b && b.closest('p');
     if (p) p.insertAdjacentHTML('afterend', '<p class="sm2">Conta: ' + E(CLOUD.email()) + '</p><p><button type="button" class="secondary" data-action="syncinfo">Sincronização</button> <button type="button" class="secondary" data-action="privacy">Privacidade</button> <button type="button" class="secondary" data-action="delaccount">Excluir conta e dados</button></p>');
   };
   ACTIONS.pwsave = async function () {
-    if (!CLOUD.configured()) return _pwsave.apply(this, arguments);
+    if (!CLOUD.configured())return;
     const f = document.getElementById('pwForm'); if (!f || f.dataset.busy) return;
     const v = id => f.querySelector(id).value, err = f.querySelector('#pwErr'), btn = f.querySelector('button[type=submit]');
     const fail = (m, id) => { err.textContent = m; err.hidden = false; err.style.animation = 'none'; void err.offsetWidth; err.style.animation = ''; const i = id && f.querySelector(id); if (i) i.focus(); };

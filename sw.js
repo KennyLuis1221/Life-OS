@@ -1,8 +1,8 @@
 /* Life OS — service worker.
    BUILD é carimbado por publicar.js e precisa mudar a cada publicação: é isso que faz o navegador instalar a versão nova. */
-const BUILD = '20261208-000001';
+const BUILD = '20261210-110805';
 const SHELL = 'lifeos-shell-' + BUILD;
-const PRECACHE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
+const PRECACHE = ['./', './index.html', './vendor/fonts/fonts.css', './vendor/fonts/inter-latin-wght-normal.woff2', './manifest.webmanifest', './icon-192.png', './apple-touch-icon.png', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
